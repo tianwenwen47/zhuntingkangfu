@@ -1,0 +1,6 @@
+name = "hearing-rehabilitation-api"
+main = "cloudflare-worker.js"
+compatibility_date = "2026-12-31"
+
+[vars]
+DEEPSEEK_MODEL = "deepseek-chat"
