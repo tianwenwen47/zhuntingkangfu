@@ -156,7 +156,7 @@ footer{background:#fff;color:#7b8798}
 <div id="toast"></div>
 <script>
 // Set this to the deployed Cloudflare Worker URL. It can also be overridden with window.DEEPSEEK_API_BASE before this script runs.
-const API_BASE=(window.DEEPSEEK_API_BASE||'https://YOUR-WORKER.workers.dev').replace(/\/$/,'');
+const API_BASE=(window.DEEPSEEK_API_BASE||'https://hearing-rehabilitation-api.3189155602.workers.dev').replace(/\/$/,'');
 function requireModelApi(){if(!API_BASE||API_BASE.includes('YOUR-WORKER')){let e=$('deepStatus');if(e)e.textContent='尚未配置大模型后端地址。请在 index.html 中设置 DEEPSEEK_API_BASE。';return false}return true}
 /* ===== 常量与工具 ===== */
 const F=[250,500,1000,2000,4000,8000],BF=[250,500,1000,2000,4000];
