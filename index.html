@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>听见生活 · 助听前后言语康复支持系统</title>
+<style>
+:root{--blue:#3763df;--ink:#17243b;--muted:#65748b;--bg:#f6f8fc;--line:#e1e7f0;--green:#18a66b;--amber:#e9a83b;--red:#dc5b5b;--teal:#2aa6a6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "Microsoft YaHei",system-ui,sans-serif}
+button,input,select,textarea{font:inherit}
+button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 15px;cursor:pointer;color:var(--ink);min-height:40px}
+button:hover{border-color:#aebff1;background:#f1f5ff}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff}.primary:hover{background:#2b55c7;border-color:#2b55c7}
+.wrap{max-width:1180px;margin:auto;padding:0 20px}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.head{height:68px;display:flex;align-items:center;gap:24px}
+.brand{font-weight:700;font-size:20px;margin-right:auto;white-space:nowrap}.brand span{color:var(--blue)}.entry-back{border:0;background:#eef2ff;color:var(--blue);border-radius:9px;padding:9px 13px;cursor:pointer;margin-right:16px}
+nav{display:flex;gap:4px;overflow:auto}
+nav button{border:0;background:transparent;color:var(--muted);white-space:nowrap;font-size:14px}
+nav button.active{color:var(--blue);font-weight:700;background:#eef2ff}
+.page{padding:28px 0 70px}
+h1{font-size:30px;margin:0 0 5px}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}
+p{color:var(--muted);margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 3px 14px #1b315b08;margin-bottom:18px}
+.page-title{display:flex;align-items:baseline;gap:12px;margin:4px 0 14px;padding:0 2px}.page-title h1{font-size:25px;margin:0}.page-title span{color:var(--muted);font-size:14px}
+.compare-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,.9fr);gap:18px;align-items:start}.compare-grid .chart{margin:0}.compare-grid .tb{font-size:13px}.compare-grid h2{font-size:18px;margin:4px 0 10px}
+.empty-score{padding:12px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);background:#f8fafc;font-size:14px}.empty-score + .grid3{display:none}.cosi-goal{padding:16px;border:1px solid var(--line);border-radius:12px}
+@media(max-width:900px){.compare-grid{grid-template-columns:1fr}}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px}
+.metric small{color:var(--muted);display:block}.metric strong{font-size:22px}
+.tag{display:inline-block;background:#eef2ff;color:#3558c7;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600}
+.notice{background:#fff7e6;border:1px solid #f3d58c;color:#76551b;border-radius:10px;padding:12px 14px;margin:12px 0;font-size:13px}
+.info{background:#eef8f8;border:1px solid #bfe4e4;color:#1c6a6a;border-radius:10px;padding:12px 14px;margin:12px 0;font-size:13px}
+.tabs{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.tabs button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chart{border:1px solid #edf0f5;border-radius:12px;padding:10px;background:#fcfdff}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:6px}
+.R{color:#df5454}.L{color:#3569dc}
+.gap{padding:11px 13px;border-radius:10px;background:#f7f9fd;border-left:4px solid var(--amber);margin:9px 0}
+.gap strong{display:block;color:var(--ink)}
+.gap.high{border-left-color:var(--red);background:#fff6f6}
+.gap.mid{border-left-color:var(--amber);background:#fffaf0}
+.gap.low{border-left-color:var(--green);background:#f2fbf6}
+.gap small{display:block;color:var(--muted)}
+.field{margin:11px 0}.field label{display:block;font-weight:600;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:64px}
+.scale{display:flex;gap:5px;flex-wrap:wrap}
+.scale button{width:36px;padding:3px;min-height:34px}
+.scale button.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#f7f9fd;border-radius:20px;padding:5px 12px;min-height:32px;color:var(--muted);font-size:13px}
+.chip.sel{background:#eef2ff;border-color:#aebff1;color:var(--blue);font-weight:700}
+.report-list{margin:0;padding:0;list-style:none}
+.report-list li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.report-list li b{text-align:right}
+table.tb{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;font-size:13px}
+table.tb th,table.tb td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:center}
+table.tb th{background:#f7f9fd;font-weight:700}
+table.tb tr:last-child td{border-bottom:0}
+table.tb td:first-child,table.tb th:first-child{text-align:left;color:var(--muted);font-weight:600}
+table.tb input{max-width:82px;width:100%;border:1px solid var(--line);border-radius:7px;padding:6px;text-align:center;background:#fcfdff}
+.pill{display:inline-block;padding:2px 8px;border-radius:12px;font-size:12px;font-weight:700}
+.pill.high{background:#fde8e8;color:#b83b3b}.pill.mid{background:#fff1d9;color:#96630f}.pill.low{background:#e6f7ef;color:#167a51}.pill.na{background:#eef1f5;color:#65748b}
+.mini{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:#edf1f6;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.q-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #f0f3f8;font-size:13px}
+.q-item:last-child{border-bottom:0}
+.q-item select{border:1px solid var(--line);border-radius:7px;padding:5px;background:#fff;font-size:12px;max-width:130px}
+.q-head{display:grid;grid-template-columns:minmax(0,1fr) 130px 130px;gap:8px;padding:10px 0 6px;color:var(--muted);font-size:12px;font-weight:700}.q-head span{text-align:center}.q-head span:first-child{text-align:left}
+.mode-switch{display:flex;gap:8px;margin:12px 0 8px}.mode-switch button{border-radius:8px}.mode-switch button.active{background:var(--blue);border-color:var(--blue);color:#fff}.mode-note{padding:9px 12px;border-left:3px solid var(--blue);background:#f4f7ff;color:var(--ink);font-size:13px;margin-bottom:12px}
+.q-item .num{color:var(--muted);font-weight:700;min-width:24px}
+.ref{font-size:13px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ref:last-child{border-bottom:0}
+footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:12px}
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#17243b;color:#fff;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.2s;z-index:99}
+#toast.show{opacity:1}
+body.q-open header,body.q-open main,body.q-open footer{display:none}
+.q-mask{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;padding-bottom:60px}
+.q-top{background:#fff;border-bottom:1px solid var(--line)}
+.q-top .wrap{height:68px;display:flex;align-items:center;gap:16px}
+.q-top .brand{margin-right:auto}
+.q-stepbar{max-width:1080px;margin:20px auto 0;padding:0 20px}
+.q-steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px}
+.q-step{display:flex;align-items:center;gap:8px;padding:6px 13px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:13px}
+.q-step i{width:22px;height:22px;border-radius:50%;background:#edf1f6;color:var(--muted);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
+.q-step.on{border-color:#bfd0ff;background:#eef2ff;color:var(--blue);font-weight:700}.q-step.on i{background:var(--blue);color:#fff}
+.q-step.done i{background:var(--green);color:#fff}
+.q-shell{max-width:1080px;margin:14px auto 0;padding:0 20px}
+.q-hint{border-left:2px solid var(--amber);background:#fff9ee;color:#8a5b12;font-size:12px;padding:7px 10px;border-radius:0 7px 7px 0;margin-top:6px}
+.q-switch{display:inline-flex;align-items:center;gap:8px;background:#f7f9fd;border:1px solid var(--line);padding:9px 13px;border-radius:10px;cursor:pointer;font-weight:600;font-size:14px}
+.q-switch input{width:17px;height:17px;accent-color:var(--blue)}
+.q-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.q-foot .right{display:flex;gap:10px;margin-left:auto}
+.q-consent{display:flex;gap:9px;align-items:flex-start;background:#f7f9fd;border:1px solid var(--line);border-radius:10px;padding:10px 13px;cursor:pointer}
+.q-consent input{width:17px;height:17px;margin-top:3px;accent-color:var(--blue);flex:none}
+.q-consent span{font-size:13px;color:var(--muted)}
+.q-presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.q-presets button{min-height:30px;padding:3px 9px;font-size:12px}
+details.q-fold{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:#fcfdff}
+details.q-fold summary{cursor:pointer;font-weight:600}
+@media(max-width:800px){.grid,.grid3{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.head{height:auto;min-height:60px;flex-wrap:wrap;padding:8px 0}.brand{margin-right:0}.q-item{grid-template-columns:minmax(0,1fr) auto}}
+@media(max-width:480px){.wrap{padding:0 12px}.hero,.card{padding:16px}h1{font-size:25px}}
+@media print{header,nav,footer,.tabs,.hero .actions,#toast{display:none!important}.card{box-shadow:none;break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ===== 临床康复工作台视觉重构 ===== */
+:root{--blue:#3158c9;--blue2:#5275df;--ink:#17243b;--muted:#68758a;--bg:#f3f6fb;--line:#dfe6f0;--soft:#f7f9fd;--green:#159a68;--shadow:0 10px 30px rgba(31,55,100,.07)}
+body{background:var(--bg);font-family:"Microsoft YaHei", "Noto Sans SC", system-ui,sans-serif;color:var(--ink);line-height:1.65}
+header{background:rgba(255,255,255,.94);backdrop-filter:blur(16px);box-shadow:0 1px 0 rgba(21,39,75,.06)}
+.head{height:76px;gap:28px}.brand{font-size:19px;letter-spacing:.2px}.brand span{color:var(--blue)}
+.entry-back{background:#f0f4ff;color:var(--blue);font-weight:600}.entry-back:hover{background:#e6edff}
+nav{gap:6px}nav button{padding:10px 14px;border-radius:10px;color:#718096}nav button.active{color:var(--blue);background:#eaf0ff}
+.page{padding:34px 0 80px}.page-title{margin:2px 0 22px;align-items:center}.page-title h1{font-size:27px;letter-spacing:-.4px}.page-title span{font-size:13px;color:#7b8798}
+.hero{background:linear-gradient(135deg,#f8faff 0%,#edf3ff 100%);border:1px solid #dce6ff;border-radius:20px;padding:28px 30px;box-shadow:var(--shadow);margin-bottom:22px}.hero h1{font-size:29px;letter-spacing:-.5px}.hero p{max-width:760px}
+.card{border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:var(--shadow);margin-bottom:18px;background:#fff}.card h2{font-size:18px;letter-spacing:-.15px;color:#1b2b49}.card h3{color:#263a5c}
+.metrics{gap:14px;margin:0 0 20px}.metric{border:1px solid var(--line);border-radius:14px;padding:17px 18px;box-shadow:0 5px 18px rgba(31,55,100,.045)}.metric small{font-size:12px;color:#7b8798}.metric strong{color:#1d3563}
+.grid{gap:18px}.grid3{gap:14px}.gap{border-left-width:4px;border-radius:12px;padding:13px 15px;margin:10px 0}.gap strong{font-size:14px}.gap p{font-size:13px;color:#596980}.info,.notice{border-radius:12px;padding:13px 15px}
+.actions{gap:9px}.actions button,.primary{border-radius:10px;font-weight:600;padding:10px 16px}.primary{box-shadow:0 5px 12px rgba(49,88,201,.2)}
+button{border-color:#dce4ef;background:#fff;transition:.16s ease}button:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(31,55,100,.08)}
+.tag,.pill{letter-spacing:.2px}.chart{border-color:#e6ebf3;background:#fbfcfe;border-radius:14px}
+table.tb{border-color:#e0e7f0;border-radius:12px}table.tb th{background:#f4f7fb;color:#52627a}table.tb td{padding:10px 9px}
+.field label{font-size:13px;color:#334664}.field input,.field select,.field textarea{border-color:#dce4ef;border-radius:9px;padding:10px 11px}.field input:focus,.field select:focus,.field textarea:focus{outline:3px solid #e8efff;border-color:#7e9bea}
+.tabs{padding:5px;background:#f0f4fa;border-radius:12px;width:max-content;max-width:100%}.tabs button{border:0;background:transparent}.tabs button.active{box-shadow:0 3px 8px rgba(49,88,201,.18)}
+.q-mask{background:#f3f6fb}.q-top{box-shadow:0 1px 0 rgba(21,39,75,.06)}.q-stepbar{margin-top:24px}.q-step{border-color:#dfe6f0;border-radius:12px;padding:8px 14px}.q-step.on{box-shadow:0 4px 12px rgba(49,88,201,.1)}.q-shell{margin-top:18px}.q-shell>.card{box-shadow:var(--shadow)}.q-foot{max-width:1180px;margin:18px auto 0;padding:16px 24px;justify-content:space-between;background:#fff;border:1px solid #dfe6f0;border-radius:14px;box-shadow:0 8px 22px rgba(38,66,116,.08)}.q-foot .right{margin-left:0;margin-right:0;gap:12px}.q-foot .right button{min-width:128px}
+.update-status{display:inline-block;margin:4px 0 10px;padding:7px 12px;border-radius:999px;background:#edf8f2;color:#28764d;font-size:14px}
+.q-foot.inside{max-width:none;margin:30px 0 0;padding:0;justify-content:flex-end;background:transparent;border:0;box-shadow:none}.q-foot.inside .right{margin-left:0}.q-foot.inside .right button{min-width:132px;padding:12px 24px}
+.q-shell>.card{padding-bottom:26px}.q-foot.inside{position:static;max-width:none;width:100%;box-sizing:border-box;margin:24px 0 0;padding:0;justify-content:center;background:transparent;border:0;box-shadow:none}.q-foot.inside .right{margin:0;justify-content:center}.q-foot.inside> .mini{display:none}
+.mode-picker{margin-top:14px;padding:20px;border:1px solid #d9e5f4;border-radius:16px;background:#fff}.mode-picker h3{text-align:center;margin:0 0 14px;color:var(--ink)}.mode-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.mode-card{min-height:92px;border:2px solid #c9d9ef;border-radius:12px;background:#fff;color:var(--ink);padding:16px;cursor:pointer}.mode-card b,.mode-card span{display:block}.mode-card b{font-size:20px;color:#3158c9;margin-bottom:6px}.mode-card span{font-size:14px;color:#6b7d98}.mode-card:hover,.mode-card.chosen{border-color:#3158c9;background:#f1f5ff;box-shadow:0 6px 16px rgba(49,88,201,.12)}
+.mode-modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(17,31,54,.62);display:flex;align-items:center;justify-content:center;padding:20px}.mode-modal{width:min(540px,calc(100% - 32px));padding:26px 28px 22px;border-radius:18px;background:#fff;box-shadow:0 18px 48px rgba(0,0,0,.28);text-align:center}.mode-modal h2{margin:0 0 7px;font-size:24px}.mode-modal p{margin:0 0 18px;color:#6b7d98}.mode-modal-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.mode-modal-cards button{min-height:112px;border:2px solid #bcd0eb;border-radius:13px;background:#fff;color:var(--ink);cursor:pointer;padding:14px}.mode-modal-cards button:hover{border-color:#3158c9;background:#f1f5ff;box-shadow:0 8px 20px rgba(49,88,201,.15)}.mode-modal-cards b,.mode-modal-cards span{display:block}.mode-modal-cards b{font-size:20px;color:#3158c9;margin-bottom:8px}.mode-modal-cards span{font-size:14px;color:#6b7d98}.mode-cancel{margin-top:16px;border:0;background:transparent;color:#71819a;cursor:pointer;font-size:15px}
+footer{background:#fff;color:#7b8798}
+@media(max-width:800px){.head{height:auto;padding:12px 0}.page{padding-top:22px}.hero{padding:22px}.metrics{grid-template-columns:repeat(2,1fr)}.tabs{width:100%;overflow:auto}}
+.banana-explain{background:#fff;color:#40516a;font-size:14px;line-height:1.85;padding:14px 0;border-top:1px solid #e8edf4;margin-top:12px}.banana-explain b{color:#20385f;font-size:15px}
+.reference-list+.mini{display:none}
+.loading-panel{text-align:center;padding:34px 20px;color:#40516a}.loading-panel h2{margin:12px 0 6px}.loading-dot{display:inline-block;width:13px;height:13px;border:3px solid #cbd7f5;border-top-color:#3158c9;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes spin{to{transform:rotate(360deg)}}
+.choice-question{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #edf1f6}.play-choice{flex:none;background:#3158c9;color:#fff;border-color:#3158c9;padding:7px 12px}.choice-options{display:flex;gap:8px;flex-wrap:wrap}.choice-option{padding:8px 14px;border-radius:9px;background:#fbfcfe}.choice-option.selected{background:#e8efff;border-color:#3158c9;color:#234ba8;font-weight:700}
+.single-train-page{background:linear-gradient(180deg,#f8fbff 0%,#fff 70%);border-radius:16px;padding:0}.question-stage{text-align:center;max-width:720px;margin:25px auto;padding:42px 24px;border:1px solid #dfe8f5;border-radius:18px;background:linear-gradient(135deg,#eef5ff,#fffaf2);box-shadow:0 12px 30px rgba(55,86,145,.08)}.question-stage h2{font-size:20px;margin:12px 0 24px}.question-type{display:inline-block;padding:5px 12px;border-radius:20px;background:#fff;color:#3158c9;font-size:13px;font-weight:700}.play-main{font-size:18px;border:0;border-radius:14px;background:#3158c9;color:#fff;padding:14px 30px;box-shadow:0 8px 18px rgba(49,88,201,.22)}.answer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}.answer-button{min-height:58px;border-radius:12px;background:#fff;border:1px solid #d8e2f0;font-size:16px}.answer-button:hover,.answer-button.selected{border-color:#3158c9;background:#edf3ff;color:#2149aa}.question-nav{display:flex;justify-content:center;gap:12px;padding:0 0 18px}.question-nav button{min-width:110px}@media(max-width:600px){.answer-grid{grid-template-columns:1fr}.question-stage{padding:30px 16px}}
+.daily-option{box-shadow:0 4px 14px rgba(31,55,100,.045);overflow:hidden}.daily-option summary{background:#f8faff;font-size:15px;min-height:22px}.daily-option[open] summary{background:#eef3ff;border-bottom:1px solid #e0e8fb}.choice-list{padding:4px 16px 12px}.choice-question:last-child{border-bottom:0}.play-choice{min-width:82px;border-radius:9px;font-size:13px;box-shadow:0 3px 8px rgba(49,88,201,.18)}.choice-options{flex:1}.choice-option{min-width:110px;border-color:#dfe6f0;font-size:14px}.choice-option:hover{border-color:#9bb2ed;background:#f3f6ff}.choice-option.selected{box-shadow:0 0 0 2px #d7e2ff}.daily-plan-head{background:linear-gradient(135deg,#f8faff,#f0f4ff);margin:-22px -24px 16px;padding:18px 24px;border-bottom:1px solid #e0e8fb}.daily-plan-head .tag{background:#e9efff}.daily-plan-head h2{font-size:20px}
+.detail-required{text-align:center;padding:40px 20px;color:#40516a}.detail-required h2{margin-bottom:8px}.detail-required p{max-width:620px;margin:0 auto 20px}
+.priority-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f7f9fd;border:1px solid #e3e9f2;border-radius:10px;padding:11px 13px;margin:12px 0;color:#596980;font-size:12px}.priority-legend .pill{margin-left:5px}
+.daily-plan-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #e5ebf3;padding-bottom:12px}.daily-plan-head h2{margin:8px 0 0}.daily-block{border-bottom:1px solid #edf1f6;padding:12px 0}.daily-block h3{font-size:15px;margin:0 0 8px;color:#29446d}.daily-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.daily-items label{display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border:1px solid #e2e8f1;border-radius:9px;background:#fbfcfe;color:#344a68;font-size:13px}.daily-items input{margin-top:4px;accent-color:#3158c9}@media(max-width:700px){.daily-items{grid-template-columns:1fr}.daily-plan-head{align-items:flex-start;flex-direction:column}}
+.daily-option{border:1px solid #dfe6f0;border-radius:11px;margin:10px 0;background:#fff}.daily-option summary{cursor:pointer;list-style:none;padding:13px 15px;color:#233f70;font-weight:700}.daily-option summary::-webkit-details-marker{display:none}.daily-option summary:after{content:'＋';float:right;color:#3158c9}.daily-option[open] summary:after{content:'−'}.daily-option summary span{float:right;margin-right:22px;color:#8490a2;font-size:12px;font-weight:400}.daily-option .daily-items{padding:0 14px 14px}
+.month-goals{display:grid;gap:10px}.goal-week{display:flex;align-items:flex-start;gap:12px;padding:15px;border:1px solid #dfe6f0;border-radius:12px;background:#fbfcff}.goal-week strong{color:#203b77;font-size:15px}.goal-week p{margin:5px 0 0;color:#3c506d;font-size:14px}.week-no{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:#3158c9;color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="wrap head"><button class="entry-back" onclick="if(window.parent&&window.parent.backHome)window.parent.backHome()">← 返回入口</button><div class="brand">听见生活 <span>· 助听前后言语康复</span></div><nav id="nav"></nav></div></header>
+<main class="wrap page" id="app"></main>
+<footer><div class="wrap">本系统依据助听前后听力图、标准化量表与日常记录生成康复建议与复诊摘要，仅用于患者教育与自我管理，不构成诊断，也不自动调整助听器参数；正式评估需由听力师结合纯音/声场测听、真耳分析（REM）与言语测听完成。</div></footer>
+<div id="qOverlay"></div>
+<div id="toast"></div>
+<script>
+const API_BASE=(window.DEEPSEEK_API_BASE||'').replace(/\/$/,'');
+function requireModelApi(){if(!API_BASE){let e=$('deepStatus');if(e)e.textContent='尚未配置大模型后端地址。请在 index.html 中设置 DEEPSEEK_API_BASE。';return false}return true}
+/* ===== 常量与工具 ===== */
+const F=[250,500,1000,2000,4000,8000],BF=[250,500,1000,2000,4000];
+const BANANA_LOW=[35,20,20,25,30,40]; // 言语香蕉图下沿示意值（dB HL）
+const BAND_NAME=['低频 250–500 Hz','中频 1–2 kHz','高频 4–8 kHz'];
+const BAND_IDX=[[0,1],[2,3],[4,5]];
+const BAND_TASK=[
+ ['元音与声调辨识：安静环境短句跟读，注意低中频音色与韵母清晰度','听清语调与句末词','言语香蕉图低中频区'],
+ ['辅音与关键词捕捉：电话/远距离短句，重点区分 /m n b d g/ 等','听清时间、地点、人物等关键信息','中频言语核心区'],
+ ['噪声下清辅音训练：/s sh f t ch/ 区分，餐厅与多人交谈策略','在背景噪声中提取辅音线索','高频辅音与言语清晰度区']
+];
+const BAND_PHONEME=[
+ {label:'元音、声调与韵母',sounds:'/a/、/i/、/u/，一声至四声，句末语调',words:'家、鸡、书、时间、地点'},
+ {label:'中频辅音与关键词',sounds:'/m/、/n/、/l/、/r/、/b/、/d/、/g/',words:'人名、数字、日期、地点、否定词'},
+ {label:'高频清辅音与词尾',sounds:'/s/、/sh/、/f/、/t/、/ch/、/x/',words:'四/十、是/西、吃/七、时间词词尾'}
+];
+const PRESETS={正常:[10,10,10,10,12,15],轻度:[20,25,30,35,40,45],中度:[35,40,45,50,55,60],中重度:[50,55,60,65,70,75],重度:[65,70,75,80,85,90],极重度:[85,90,95,100,105,110]};
+const SCENES=['家庭交流','医院问诊','课堂或会议','餐厅聚会','电话沟通','其他'];
+const PCT=[1,12,25,50,75,87,99]; // APHAB A–G 发生频率百分比
+const APHAB=[
+ ['EC',0,'在安静的房间里与一位熟人面对面交谈，听清对方说话有困难'],
+ ['EC',0,'与说话声音较轻的人交谈时，听清内容有困难'],
+ ['EC',1,'在安静环境中一对一交谈时，我能轻松听懂对方的话'],
+ ['EC',1,'看电视时，我能轻松听懂演员的对白'],
+ ['EC',0,'在铺有地毯、挂有窗帘的房间里交谈，听清对方说话有困难'],
+ ['EC',0,'在距离约 2 米内与人交谈时，听清对方说话有困难'],
+ ['RV',0,'在空旷、回声大的房间（如大厅、教室）里交谈，听清对方说话有困难'],
+ ['RV',0,'在礼堂或教堂听人讲话时，听清内容有困难'],
+ ['RV',1,'在空房间里，我能轻松听懂别人的话'],
+ ['RV',0,'在地面与墙面坚硬光滑的房间里交谈，听清对方说话有困难'],
+ ['RV',0,'在回声明显的走廊里与人交谈，听清对方说话有困难'],
+ ['RV',1,'在小型会议室里，我能轻松听懂发言者的讲话'],
+ ['BN',0,'在嘈杂的餐厅或聚会中与人交谈，听清对方说话有困难'],
+ ['BN',0,'有空调或风扇运转时，听清别人说话有困难'],
+ ['BN',0,'多人同时说话时，听清其中一人的话有困难'],
+ ['BN',1,'在背景噪声中，我能轻松听懂对方的讲话'],
+ ['BN',0,'在马路边或车流声旁交谈，听清对方说话有困难'],
+ ['BN',0,'在背景有音乐声的房间里交谈，听清对方说话有困难'],
+ ['AV',0,'突然出现的尖锐声响（如报警器、餐具碰撞）让我感到不舒服'],
+ ['AV',0,'冲马桶或淋浴的流水声大得令人不适'],
+ ['AV',0,'儿童哭闹或大声喧哗让我感到烦躁不适'],
+ ['AV',1,'日常环境声（如关门声、脚步声）并不让我觉得刺耳难受'],
+ ['AV',0,'交通噪声或机器运转声让我感到不适'],
+ ['AV',0,'音乐或人声稍大时，我就觉得吵得难以忍受']
+];
+const SSQ12=[
+ ['S','在安静的房间里与一人交谈时，听清对方说话的能力'],
+ ['S','在有多人同时说话的聚会中，听清某一位说话者的能力'],
+ ['S','在背景噪声中听清别人说话的能力'],
+ ['S','听清距离较远或背对你说话时的讲话内容'],
+ ['S','听清快速或带口音说话者的能力'],
+ ['P','判断声音来自哪个方向的能力'],
+ ['P','判断说话者离你有多远的能力'],
+ ['P','在走动或声源移动时听清并判断方位的能力'],
+ ['Q','听声音清晰、自然、不发闷的程度'],
+ ['Q','区分不同说话人声音的能力'],
+ ['Q','听音乐或日常环境声时的清晰度与舒适感'],
+ ['Q','听别人说话时不需要费力集中注意力的程度']
+];
+const IOI=[
+ ['最近两周，平均每天使用助听器多长时间？',['从不使用','少于 1 小时','1–4 小时','4–8 小时','超过 8 小时']],
+ ['在验配前最想听清的情境中，助听器提供了多少帮助？',['完全没有帮助','略有帮助','中等帮助','帮助很大','非常有帮助']],
+ ['佩戴助听器后，在上述情境中仍有多少听力困难？',['非常困难','有很大困难','中等困难','只有一点困难','完全没有困难']],
+ ['综合考虑优缺点，现有助听器是否值得佩戴？',['完全不值得','略有价值','中等价值','很有价值','非常值得']],
+ ['最近两周，听力困难对日常生活或工作的影响程度？',['影响非常大','影响很大','中等影响','影响很小','完全没有影响']],
+ ['最近两周，听力困难对身边其他人造成的困扰程度？',['困扰非常大','困扰很大','中等困扰','只有一点困扰','完全没有困扰']],
+ ['综合考虑，助听器对生活乐趣的改变程度？',['变得更糟','没有改变','稍有改善','明显改善','大幅改善']],
+ ['【常模分组题，不计入总分】未佩戴助听器时，聆听声音的困难程度？',['极为困难','相当困难','中等困难','略有困难','毫无困难']]
+];
+const REFS=[
+ ['Cox RM, Alexander GC. The Abbreviated Profile of Hearing Aid Benefit. <i>Ear Hear</i>. 1995;16(2):176–186.','APHAB 原始量表：24 题、4 分量表（EC/RV/BN/AV）、A–G 七级频率百分比计分与临界差。'],
+ ['Kam ACS, Tong MCF, van Hasselt A. Cross-cultural Adaptation and Validation of the Chinese Abbreviated Profile of Hearing Aid Benefit. <i>Int J Audiol</i>. 2011;50(5):334–339.','APHAB 中文版（APHAB-CH）信效度验证（α=0.85，重测 ICC=0.84）。'],
+ ['Humes LE, Dhar S, Singh S. Some Considerations for the Use of the APHAB as a Hearing-Aid Outcome Measure. 2025.','提示 APHAB 获益分依赖未助听基线，单一临界差不适用于所有基线，需结合基线解读。'],
+ ['Gatehouse S, Noble W. The Speech, Spatial and Qualities of Hearing Scale (SSQ). <i>Int J Audiol</i>. 2004;43(2):85–99.','SSQ 原始量表：言语、空间、声音质量三维度与 0–10 评分。'],
+ ['Noble W, Jensen NS, Naylor G, Bhullar N, Akeroyd MA. A short form of the SSQ suitable for clinical use: the SSQ12. <i>Int J Audiol</i>. 2013;52(6):409–412.','SSQ12 临床简版（12 题）；本页采用 12 题结构。'],
+ ['贾亚桐, 孟超, 钟妍, 等. 中文版言语空间与听觉质量量表的信效度检验. <i>听力学及言语疾病杂志</i>. 2025;33(5):434–438.','中文版 SSQ 信效度验证；并参见吴俊志, 张娟. <i>中华耳鼻咽喉头颈外科杂志</i>. 2025;60(7):759–768.'],
+ ['Cox RM, Alexander GC. The International Outcome Inventory for Hearing Aids (IOI-HA): psychometric properties of the English version. <i>Int J Audiol</i>. 2002;41(1):30–35.','IOI-HA 结构：7 个结局条目（1–5 计分，总分 7–35）+ 第 8 题用于常模分组，含双维度解释。'],
+ ['Liu H, Zhang H, Liu S, et al. IOI-HA: Results from the Chinese Version. <i>Int J Audiol</i>. 2011;50(10):673–678.','IOI-HA 中文版结果与应用参考。'],
+ ['Dillon H, James A, Ginis J. Client Oriented Scale of Improvement (COSI) and its relationship to several other measures of benefit and satisfaction provided by hearing aids. <i>J Am Acad Audiol</i>. 1997;8(1):27–43.','COSI 以患者自定沟通目标为核心，记录佩戴前困难与康复后能力/获益（1–5）。'],
+ ['Killion MC, Niquette PA, Gudmundsen GI, Revit LJ, Banerjee S. Development of a quick speech-in-noise test for measuring signal-to-noise ratio loss. <i>J Acoust Soc Am</i>. 2004;116(4):2395–2405.','QuickSIN 噪声下句子-关键词测试与 SNR loss 概念。'],
+ ['Nilsson M, Soli SD, Sullivan JA. Development of the Hearing in Noise Test for the measurement of speech reception thresholds in quiet and in noise. <i>J Acoust Soc Am</i>. 1994;95(2):1085–1099.','HINT 自适应噪声下句子测试（SNR-50）。'],
+ ['陈艾婷, 郝昕, 赵乌兰, 等. 噪声下言语识别速测表（Quick SIN）普通话版的编制. <i>中国听力语言康复科学杂志</i>. 2010;8(4).','普通话 QuickSIN 句表编制与等价性筛选。'],
+ ['周蕊, 张华, 王硕, 陈静, 张鹏. 普通话快速噪声下言语测试计分公式及等价性评估. <i>临床耳鼻咽喉头颈外科杂志</i>. 2014;28(15).','M-QuickSIN 计分公式：SNR loss = 24.5 − 答对关键词数（6 句 × 5 词）。'],
+ ['Dornhoffer JR, Meyer TA, Dubno JR, McRackan TR. Assessment of hearing aid benefit using patient-reported outcomes and audiologic measures. <i>Audiol Neurootol</i>. 2020;25(4):215–223.','明确声场助听获益 = 未助听听阈 − 助听听阈；并证实客观测听与主观量表相关性弱，需多维度并列评估。'],
+ ['Kuk F, Ludvigsen C. Reconsidering the Concept of the Aided Threshold for Nonlinear Hearing Aids. <i>J Am Acad Audiol</i>. 2014.','助听听阈/功能性增益对非线性助听器只反映最轻可听声，不能预测言语识别或替代真耳分析。'],
+ ['Fitzgerald MB, Ward KM, Gianakas SP, et al. Speech-in-Noise Assessment in the Routine Audiologic Test Battery. <i>Ear Hear</i>. 2024.','1633 例数据表明 HFPTA 与 QuickSIN SNR loss 可预测 SSQ12-Speech5，噪声下言语测试临床价值高于安静词识别。'],
+ ['Gates GA, Cooper JC. Incidence of hearing decline in the elderly. <i>Acta Otolaryngol</i>. 1991;111(1):74–81.','以 PTA 变化 >10 dB 作为显著听力变化判据之一。'],
+ ['Stropahl M, Besser J, Launer S. Auditory Training Supports Auditory Rehabilitation: A State-of-the-Art Review. <i>Ear Hear</i>. 2020;41(4):697–704.','听觉训练可作为助听器康复的补充，有助改善未训练言语任务表现。'],
+ ['ASHA. Clinical Practice Guideline on Aural Rehabilitation for Adults With Hearing Loss. <i>Am J Audiol</i>. 2023;32(1):1–51.','多成分听觉康复（信息咨询 + 知觉训练 + 个人适应辅导）的临床实践建议。']
+];
+
+const $=id=>document.getElementById(id),map=(a,f)=>a.map(f);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const btn=(t,a,c='')=>'<button class="'+c+'" onclick="'+a+'">'+t+'</button>',card=x=>'<section class=card>'+x+'</section>';
+const opts=(list,cur)=>map(list,x=>'<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>').join('');
+const emptyAudio=()=>({R:Array(6).fill(null),L:Array(6).fill(null)});
+const clone=a=>JSON.parse(JSON.stringify(a));
+const mean=(a,idx)=>{let v=idx.map(i=>a[i]).filter(x=>x!=null&&x!=='');return v.length?Math.round(v.reduce((x,y)=>x+Number(y),0)/v.length):null};
+const pta4=a=>mean(a,[1,2,3,4]);
+const grade=v=>v===null?'待补充':v<20?'正常范围':v<35?'轻度':v<50?'中度':v<65?'中重度':v<80?'重度':v<95?'极重度':'完全听力损失';
+const today=()=>new Date().toLocaleDateString('zh-CN');
+function toast(x){let e=$('toast');e.textContent=x;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2400)}
+
+/* ===== 状态 ===== */
+const state={page:'home',sTab:'cosi',profile:null,
+ audio:{unaided:emptyAudio(),aided:emptyAudio(),recheck:null,image:''},
+ cosi:[{goal:'',before:null,after:null,benefit:null},{goal:'',before:null,after:null,benefit:null},{goal:'',before:null,after:null,benefit:null}],
+ aphab:{unaided:Array(24).fill(null),aided:Array(24).fill(null)},
+ ssq12:{base:Array(12).fill(null),follow:Array(12).fill(null)},scaleMode:'base',
+ ioiHa:Array(8).fill(null),
+ sin:[],daily:[],scene:'家庭交流',effort:null,qDone:false,qDoneAt:'',profileUpdatedAt:'',planGenerating:false};
+function save(){try{localStorage.setItem('patient_rehab_v2',JSON.stringify(state))}catch(e){toast('本地存储空间不足，图片可能未保存')}}
+function load(){try{let x=JSON.parse(localStorage.getItem('patient_rehab_v2'));if(x)Object.assign(state,x)}catch{}}
+function go(p){if(p==='scales'&&state.profile&&state.profile.mode==='简洁版')p='home';state.page=p;render();scrollTo(0,0)}
+
+/* ===== 核心计算：两次听力图 → 频段变化强度 → 言语康复计划 ===== */
+function gainAt(i,ear){
+ let u=state.audio.unaided[ear][i],a=state.audio.aided[ear][i];
+ return u!=null&&a!=null?Number(u)-Number(a):null;
+}
+function bandStats(){
+ return F.map((f,i)=>{
+  let gs=[gainAt(i,'R'),gainAt(i,'L')].filter(x=>x!=null);
+  let aid=[state.audio.aided.R[i],state.audio.aided.L[i]].filter(x=>x!=null);
+  let gain=gs.length?Math.round(gs.reduce((a,b)=>a+b,0)/gs.length):null;
+  let aided=aid.length?Math.round(aid.reduce((a,b)=>a+b,0)/aid.length):null;
+  let gap=aided!=null?aided-BANANA_LOW[i]:null;
+  let tier=gain==null?'na':(gap!=null&&gap>=20)||gain>=25?'high':(gap!=null&&gap>=10)||gain>=10?'mid':'low';
+  return {f,i,gain,aided,gap,tier};
+ });
+}
+function unaidedChange(){
+ if(!state.audio.recheck)return null;
+ let ds=[];
+ for(let ear of ['R','L'])for(let i=0;i<F.length;i++){
+  let a=state.audio.unaided[ear][i],b=state.audio.recheck[ear][i];
+  if(a!=null&&b!=null)ds.push({ear,f:F[i],d:Number(b)-Number(a)});
+ }
+ if(!ds.length)return null;
+ let max=Math.max(...ds.map(x=>Math.abs(x.d)));
+ let pr0=pta4(state.audio.unaided.R),pr1=pta4(state.audio.recheck.R),pl0=pta4(state.audio.unaided.L),pl1=pta4(state.audio.recheck.L);
+ let dp=[pr0,pr1,pl0,pl1].every(x=>x!=null)?Math.max(Math.abs(pr1-pr0),Math.abs(pl1-pl0)):0;
+ return {max,dp,flag:max>=15||dp>=10};
+}
+function scoreAphab(){
+ let sub={EC:[],RV:[],BN:[],AV:[]};
+ for(let k=0;k<24;k++){
+  let [s,rev]=APHAB[k],a=state.aphab.unaided[k],b=state.aphab.aided[k];
+  if(a!=null)sub[s].push({cond:'u',v:rev?PCT[6-Number(a)]:PCT[Number(a)]});
+  if(b!=null)sub[s].push({cond:'a',v:rev?PCT[6-Number(b)]:PCT[Number(b)]});
+ }
+ let out={};
+ for(let s of ['EC','RV','BN','AV']){
+  let u=sub[s].filter(x=>x.cond==='u').map(x=>x.v),a=sub[s].filter(x=>x.cond==='a').map(x=>x.v);
+  let um=u.length===6?Math.round(u.reduce((x,y)=>x+y,0)/6):null,am=a.length===6?Math.round(a.reduce((x,y)=>x+y,0)/6):null;
+  out[s]={u:um,a:am,benefit:um!=null&&am!=null?um-am:null};
+ }
+ out.global={u:mean([out.EC.u,out.RV.u,out.BN.u],[0,1,2]),a:mean([out.EC.a,out.RV.a,out.BN.a],[0,1,2])};
+ out.global.benefit=out.global.u!=null&&out.global.a!=null?out.global.u-out.global.a:null;
+ return out;
+}
+function scoreSsq(){
+ let out={};
+ for(let [k,label] of [['S','言语理解'],['P','空间听觉'],['Q','声音质量']]){
+  let ix=SSQ12.map((x,i)=>x[0]===k?i:null).filter(x=>x!=null);
+  let b=ix.every(i=>state.ssq12.base[i]!=null)?Math.round(ix.reduce((s,i)=>s+Number(state.ssq12.base[i]),0)/ix.length*10)/10:null;
+  let f=ix.every(i=>state.ssq12.follow[i]!=null)?Math.round(ix.reduce((s,i)=>s+Number(state.ssq12.follow[i]),0)/ix.length*10)/10:null;
+  out[k]={label,base:b,follow:f,delta:b!=null&&f!=null?Math.round((f-b)*10)/10:null};
+ }
+ let all=[0,1,2,3,4,5,6,7,8,9,10,11];
+ out.all={base:all.every(i=>state.ssq12.base[i]!=null)?Math.round(all.reduce((s,i)=>s+Number(state.ssq12.base[i]),0)/12*10)/10:null,
+  follow:all.every(i=>state.ssq12.follow[i]!=null)?Math.round(all.reduce((s,i)=>s+Number(state.ssq12.follow[i]),0)/12*10)/10:null};
+ out.all.delta=out.all.base!=null&&out.all.follow!=null?Math.round((out.all.follow-out.all.base)*10)/10:null;
+ return out;
+}
+function scoreIoi(){
+ let v=state.ioiHa.slice(0,7).filter(x=>x!=null);
+ return {n:v.length,sum:v.length?v.reduce((a,b)=>a+Number(b),0):null,avg:v.length?Math.round(v.reduce((a,b)=>a+Number(b),0)/v.length*10)/10:null};
+}
+function buildPlan(){
+ let rows=bandStats(),hasAided=rows.some(r=>r.gain!=null);
+ let ap=scoreAphab(),ss=scoreSsq();
+ let weakAphab=['BN','RV','EC','AV'].filter(k=>ap[k].benefit!=null).sort((a,b)=>ap[a].benefit-ap[b].benefit)[0];
+ let weakSsq=['S','P','Q'].filter(k=>ss[k].base!=null).sort((a,b)=>ss[a].base-ss[b].base)[0];
+ let goals=state.cosi.filter(g=>g.goal&&g.goal.trim());
+ let extra=[];
+ if(weakAphab==='BN'||(weakSsq==='S'&&ss.S.base!=null&&ss.S.base<6))extra.push('背景噪声下句子/关键词练习优先，配合定向麦克风与座位策略（回应 APHAB-BN / SSQ 言语维度）');
+ if(weakAphab==='RV')extra.push('增加混响环境短句训练与「面向说话者、靠近声源」的沟通策略（回应 APHAB-RV）');
+ if(weakAphab==='AV'&&ap.AV.benefit!=null&&ap.AV.benefit<0)extra.push('助听后声音不适感上升，建议复诊核查最大输出与响度舒适度（回应 APHAB-AV）');
+ if(weakSsq==='P')extra.push('加入声源定位与距离判断练习，改善空间听觉（回应 SSQ 空间维度）');
+ if(goals.length)extra.push('围绕 COSI 目标进行情境化练习：'+goals.slice(0,3).map(g=>esc(g.goal)).join('；'));
+ let training=[
+  {title:'基础言语辨识',why:'建立从“听到声音”到“听懂词语”的稳定对应',content:'在安静环境中，用 10–15 个常用词或短句进行听辨；先选择，再复述，最后核对文字。重点练习数字、人名、时间、地点和关键词。',dose:'每天 10 分钟，正确率达到 80% 后再增加句子长度。'},
+  {title:'噪声下言语理解',why:'训练从背景声中提取主要说话者',content:'先在轻度背景声中完成关键词听辨，再逐步增加噪声或缩短距离；练习前先猜测主题，听后复述 3 个关键词。',dose:'每周 4–5 次，每次 10 分钟；错误率明显上升时降低难度。'},
+  {title:'沟通修复与环境策略',why:'减少猜测、重复和听觉疲劳',content:'训练“请再说一遍”“请说慢一点”“你是说……吗？”等修复句；同时练习面向说话者、移到安静处、确认关键词。',dose:'在真实生活中每天至少使用 1 次，并记录最有效的策略。'}
+ ];
+ if(weakSsq==='P')training.push({title:'空间听觉',why:'改善声源方向与距离判断',content:'让家人从左右不同位置呼唤姓名，先指出方向，再判断距离；熟悉后加入走动声源和多人说话。',dose:'每次 5–8 分钟，先安静后加入轻度背景声。'});
+ if(weakAphab==='RV')training.push({title:'混响环境适应',why:'回应回声大空间中的理解困难',content:'从小房间短句开始，逐步在走廊、空旷房间或会议室练习；保持面向说话者并缩短距离。',dose:'每周 2–3 个不同环境，记录环境和听觉努力。'});
+ if(weakAphab==='AV')training.push({title:'声音舒适度适应',why:'回应大声或尖锐声音不适',content:'不自行提高音量训练。记录触发不适的声音、持续时间和严重程度，优先由听力师复核最大输出与舒适度。',dose:'以舒适和安全为先，出现疼痛、持续耳鸣或明显不适时停止并就医。'});
+ let quick=state.profile?.quick||{};
+ if(ap.BN.u!=null&&ap.BN.u>=50||ss.S.base!=null&&ss.S.base<6||quick.focus==='噪声中听语')training[1].why='自评提示言语理解困难，结合实际噪声场景练习';
+ if(ap.AV.a!=null&&ap.AV.a>=50&&!training.some(t=>t.title==='声音舒适度适应'))training.unshift({title:'先复核声音舒适度',why:'助听后声音不适较多',content:'记录不适声源，联系听力师核查输出。',dose:'暂停不适练习，复核后继续。'});
+ if(quick.noise&&/多人|餐厅/.test(quick.noise))training[1].why='优先回应多人或餐厅交流困难';
+ if(quick.main==='声音太大或刺耳'||quick.benefit==='声音刺耳')training.unshift({title:'先复核声音舒适度',why:'问卷提示声音不适',content:'记录不适声源与场景，联系听力师核查助听器输出。暂停引起不适的练习，不自行加大音量。',dose:'复核舒适度后再安排训练。'});
+ if(quick.space==='经常'&&!training.some(t=>t.title==='空间听觉'))training.push({title:'空间听觉',why:'问卷提示定位困难',content:'由家人在左右不同位置说姓名，指出方向后核对。',dose:'每次 5 分钟，保持环境安全。'});
+ let bandPlans=BAND_IDX.map((ix,bi)=>{
+  let sub=rows.filter(r=>ix.includes(r.i)),t=sub.some(r=>r.tier==='high')?'high':sub.some(r=>r.tier==='mid')?'mid':'low';
+  return {bi,name:BAND_NAME[bi],tier:hasAided?t:'na',gain:mean(sub.map(r=>r.gain),[0,1]),gap:mean(sub.map(r=>r.gap),[0,1]),task:BAND_TASK[bi][0],focus:BAND_TASK[bi][1],phoneme:BAND_PHONEME[bi]};
+ });
+ if(hasAided){
+  let tasks=[
+   ['元音与语调适应','请家人用自然音量读短句，比较不同元音和语调，再复述句意。'],
+   ['关键词清晰度适应','请家人读时间、地点和数字，先复述关键词，再核对原句。'],
+   ['辅音清晰度适应','在安静环境中辨听含 s、sh、f 等音的常用词，先二选一，再听完整句。']
+  ];
+  let measured=bandPlans.filter(b=>b.gain!=null).sort((a,b)=>(b.gap??-Infinity)-(a.gap??-Infinity)||(b.gain-a.gain));
+  training.unshift(...measured.map(b=>({title:tasks[b.bi][0],why:b.name+'，测听功能性变化 '+b.gain+' dB'+(b.gap==null?'':'，示意缺口 '+b.gap+' dB')+'。可听度仅作练习线索。',content:tasks[b.bi][1]+' 从舒适、安静的环境开始，熟悉后加入生活场景。',dose:'建议每次 5–10 分钟，疲劳时休息。持续听不清请听力师复核。'})));
+ }
+ return {hasAided,rows,high:rows.filter(r=>r.tier==='high'),mid:rows.filter(r=>r.tier==='mid'),bandPlans,extra,training,goals,cosi:state.cosi,unaided:unaidedChange()};
+}
+
+/* ===== 听力图绘制 ===== */
+function banana(){return ''}
+function chart(curves){
+ let x=i=>80+i*105,y=v=>35+Number(v)*2.1;
+ let svg='<g font-size="12" fill="#718096">'+
+  map(F,(f,i)=>'<text x="'+x(i)+'" y="20" text-anchor="middle">'+(f>=1000?f/1000+'k':f)+'</text><path d="M'+x(i)+' 28V285" stroke="#e2e8f0"/>').join('')+
+  map([0,20,40,60,80,100,120],v=>'<text x="34" y="'+y(v)+'">'+v+'</text><path d="M55 '+y(v)+'H610" stroke="#e5eaf2"/>').join('')+'</g>'+banana();
+ for(let c of curves){
+  for(let [ear,color] of [['R','#db5555'],['L','#3763df']]){
+   let d=c.data[ear];if(!d)continue;
+   let pts=d.map((v,i)=>v==null||v===''?null:[x(i),y(v)]).filter(Boolean);
+   if(pts.length>1)svg+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+(c.color||color)+'" stroke-width="'+(c.width||2)+'" '+(c.dash?'stroke-dasharray="'+c.dash+'"':'')+' opacity="'+(c.opacity||1)+'"/>';
+   svg+=d.map((v,i)=>{if(v==null||v==='')return '';let cx=x(i),cy=y(v),col=c.color||color;
+    return ear==='R'?'<circle cx="'+cx+'" cy="'+cy+'" r="4.5" fill="white" stroke="'+col+'" stroke-width="2"/>':
+    '<path d="M'+(cx-4.5)+' '+(cy-4.5)+'L'+(cx+4.5)+' '+(cy+4.5)+'M'+(cx+4.5)+' '+(cy-4.5)+'L'+(cx-4.5)+' '+(cy+4.5)+'" stroke="'+col+'" stroke-width="2.4"/>';
+   }).join('');
+  }
+ }
+ return '<svg viewBox="0 0 650 315" role="img" aria-label="纯音听力图">'+svg+'</svg>';
+}
+function mainCurves(){
+ let c=[{data:state.audio.unaided,dash:'5 4',width:1.6,opacity:.8}];
+ if(state.audio.aided.R.some(v=>v!=null)||state.audio.aided.L.some(v=>v!=null))c.push({data:state.audio.aided,width:3});
+ if(state.audio.recheck)c.push({data:state.audio.recheck,dash:'2 3',width:1.6,color:'#7b8794'});
+ return c;
+}
+function chartLegend(){
+ return '<div class=legend><span class=R>右耳 O（红）</span><span class=L>左耳 X（蓝）</span><span>虚线 佩戴前裸耳</span>'+
+ (state.audio.aided.R.some(v=>v!=null)||state.audio.aided.L.some(v=>v!=null)?'<span>实线 佩戴后助听听阈</span>':'')+
+ (state.audio.recheck?'<span>点线 裸耳复测</span>':'')+'</div>';
+}
+
+/* ===== 进入前问卷（3 步，精简） ===== */
+let Q=null,qStep=0,qErr={},qEditing=false;
+const QT=['基本信息','两次听力图','沟通目标'];
+function freshQ(blank=false){
+ let p=blank?{}:(state.profile||{}),a=blank?{}:(state.audio||{});
+ let unaided=clone(a.unaided||emptyAudio()),aided=clone(a.aided||emptyAudio());
+ return {profile:{name:p.name||'',age:p.age||'',sex:p.sex||'女',device:p.device||'还没有佩戴',ear:p.ear||'双耳',
+   wearMonths:p.wearMonths||'',wearHours:p.wearHours||'',testDate:p.testDate||'',source:p.source||'暂时没有资料'},
+  hasUnaided:[...unaided.R,...unaided.L].some(v=>v!=null),hasAided:[...aided.R,...aided.L].some(v=>v!=null),
+  hasRecheck:!!a.recheck,unaided,aided,recheck:a.recheck?clone(a.recheck):emptyAudio(),
+  cosi:blank?['','',''].map(()=>''):state.cosi.map(g=>g.goal||''),quick:{noise:'',space:'',effort:''},
+  aphab:blank?Array(24).fill(''):((state.aphab&&state.aphab.unaided)||Array(24).fill(null)).map(v=>v==null?'':v),
+  ssq12:blank?Array(12).fill(''):((state.ssq12&&state.ssq12.base)||Array(12).fill(null)).map(v=>v==null?'':v),
+  ioiHa:blank?Array(8).fill(''):((state.ioiHa)||Array(8).fill(null)).map(v=>v==null?'':v),consent:false};
+}
+function qField(label,inner,err){return '<div class=field><label>'+label+'</label>'+inner+(err?'<div class=q-hint>'+err+'</div>':'')+'</div>'}
+function qSet(k,v){Q.profile[k]=v;delete qErr[k]}
+function qSetAudio(which,ear,i,v){Q[which][ear][i]=v===''?null:Math.max(0,Math.min(120,Number(v)));qRefresh()}
+function qPreset(which,name){let v=PRESETS[name];for(let ear of ['R','L'])v.forEach((x,i)=>Q[which][ear][i]=x);qRender()}
+function qTable(which){
+ return '<table class=tb><thead><tr><th>频率 Hz</th><th class=R>右耳 R · O</th><th class=L>左耳 L · X</th></tr></thead><tbody>'+
+ map(F,(f,i)=>'<tr><td>'+(f>=1000?f/1000+'k':f)+'</td>'+map(['R','L'],ear=>{let v=Q[which][ear][i];
+  return '<td><input type=number min=0 max=120 step=5 value="'+(v==null?'':v)+'" placeholder="dB" aria-label="'+ear+' '+f+'Hz" oninput="qSetAudio(\''+which+'\',\''+ear+'\','+i+',this.value)"></td>'}).join('')+'</tr>').join('')+'</tbody></table>';
+}
+function qPreview(){
+ let c=[];
+ if(Q.hasUnaided)c.push(Q.hasAided?{data:Q.unaided,dash:'5 4',width:1.6}:{data:Q.unaided,width:3});
+ if(Q.hasAided)c.push({data:Q.aided,width:3});
+ if(Q.hasRecheck)c.push({data:Q.recheck,dash:'2 3',width:1.5,color:'#7b8794'});
+ if(!c.length)return '<div class="mini" style="padding:30px;text-align:center">填写阈值后，这里会实时显示听力图</div>';
+ let pr=Q.hasAided?pta4(Q.aided.R):null,pl=Q.hasAided?pta4(Q.aided.L):null;
+ return '<div class=chart>'+chart(c)+'</div><div class=legend style="justify-content:flex-start"><span class=R>右耳 O</span><span class=L>左耳 X</span>'+
+ (Q.hasAided?'<span>虚线 佩戴前裸耳 · 实线 佩戴后助听</span>':'<span>实线 佩戴前裸耳</span>')+'</div>'+
+ (Q.hasAided?'<div class=mini style="margin-top:8px">助听听阈 PTA4：右耳 '+(pr==null?'待补充':pr+' dB HL（'+grade(pr)+'）')+'，左耳 '+(pl==null?'待补充':pl+' dB HL（'+grade(pl)+'）')+'</div>':'');
+}
+function qRefresh(){['qPreview','qPreviewAided'].forEach(id=>{let e=$(id);if(e)e.innerHTML=qPreview()})}
+function qStep1(){let p=Q.profile;
+ return '<section class=card><h2>基本信息</h2><p class=mini>资料仅保存在当前浏览器，可用于生成康复建议与复诊摘要。</p><div class=grid>'+
+ qField('怎么称呼你？ *','<input type=text value="'+esc(p.name)+'" placeholder="例如：李女士" oninput="qSet(\'name\',this.value)">',qErr.name)+
+ qField('年龄 *','<input type=number min=1 max=120 value="'+esc(p.age)+'" placeholder="例如：65" oninput="qSet(\'age\',this.value)">',qErr.age)+'</div><div class=grid>'+
+ qField('性别','<select onchange="qSet(\'sex\',this.value)">'+opts(['女','男','不愿透露'],p.sex)+'</select>')+
+ qField('目前是否佩戴助听器','<select onchange="qSet(\'device\',this.value);qRender()">'+opts(['还没有佩戴','正在佩戴','曾经佩戴'],p.device)+'</select>')+'</div><div class=grid>'+
+ qField('佩戴侧别','<select onchange="qSet(\'ear\',this.value)">'+opts(['双耳','右耳','左耳','不确定'],p.ear)+'</select>')+
+ (p.device==='还没有佩戴'?'<div></div>':qField('已佩戴时长（月，选填）','<input type=number min=0 max=600 value="'+esc(p.wearMonths)+'" placeholder="例如：6" oninput="qSet(\'wearMonths\',this.value)">'))+
+ '</div><div class=grid>'+
+ qField('最近听力检查日期','<input type=date value="'+esc(p.testDate)+'" onchange="qSet(\'testDate\',this.value)">')+
+ qField('资料来源','<select onchange="qSet(\'source\',this.value)">'+opts(['听力师检查结果','医院听力报告','自己估计','暂时没有资料'],p.source)+'</select>')+
+ '</div>'+
+ '</div></section>';
+}
+function qStep2(){
+ let h='<section class=card><h2>两次听力图（核心）</h2>'+
+ '<div class=info><b>科学口径：</b>本系统比较「<b>佩戴前裸耳听力图</b>」与「<b>佩戴后助听听阈（声场）</b>」在同一频率上的差值，计算各频段功能性改善与残余可听度缺口，并据此安排言语康复重点。两次<b>裸耳</b>听力图之间的差异只用于发现新的听力变化，不能当作助听器效果。</div>'+
+ '<label class=q-switch><input type=checkbox '+(Q.hasUnaided?'checked':'')+' onchange="Q.hasUnaided=this.checked;qRender()"> 我有佩戴前裸耳听力图（T0 基线）</label>'+
+ (qErr.audio?'<div class=q-hint>'+qErr.audio+'</div>':'');
+ if(Q.hasUnaided){
+  h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 8px"><h3 style="margin:0">① 佩戴前 · 裸耳气导阈值（dB HL）</h3>'+
+   '<div class=q-presets><span class=mini>快速试填：</span>'+Object.keys(PRESETS).map(k=>btn(k,"qPreset('unaided','"+k+"')")).join('')+'</div></div>'+
+   '<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start"><div>'+qTable('unaided')+'</div><div id=qPreview>'+qPreview()+'</div></div>'+
+   '<div style="margin-top:16px"><label class=q-switch><input type=checkbox '+(Q.hasAided?'checked':'')+' onchange="Q.hasAided=this.checked;qRender()"> ② 我有佩戴后助听听阈（声场，用于计算频段变化）</label></div>'+
+   (Q.hasAided?'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 8px"><h3 style="margin:0">② 佩戴后 · 助听听阈（dB HL）</h3>'+
+    '<div class=q-presets><span class=mini>快速试填：</span>'+Object.keys(PRESETS).map(k=>btn(k,"qPreset('aided','"+k+"')")).join('')+'</div></div>'+
+    '<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start"><div>'+qTable('aided')+'</div><div id=qPreviewAided>'+qPreview()+'</div></div>'+
+    '<p class=mini>声场助听听阈建议在标准隔声室由听力师测得；仅反映最轻可听声，不能替代真耳分析（REM）或言语测听。</p>':'<p class=mini>未录入助听听阈时，进入后仍可先完成 COSI 与量表，随后在「听力图与计划」中补录；也可在「我的档案」中修改问卷补录。</p>')+
+   '<details class=q-fold style="margin-top:14px"><summary>③ 裸耳复测（选填，用于安全监测）</summary>'+
+   '<label class=q-switch style="margin:8px 0"><input type=checkbox '+(Q.hasRecheck?'checked':'')+' onchange="Q.hasRecheck=this.checked;qRender()"> 我还想录入复查裸耳听力图</label>'+
+   (Q.hasRecheck?qTable('recheck'):'')+'</details>';
+ }
+ return h+'</section>';
+}
+function qStep3(){
+ let p=Q.profile,brief=p.mode!=='详尽版';
+ let h='<section class=card><h2>'+(brief?'简洁版：建立初步康复计划':'详尽版：建立完整康复基线')+'</h2><p class=mini>'+(brief?'只填写会直接影响训练安排的核心信息：目标场景、噪声困难、空间听觉和听觉努力。':'将基本信息、患者目标及平台内的 APHAB、SSQ12、IOI-HA 问卷一次完成，形成进入前的完整基线。')+'</p>'+ 
+ '<div class=info><b>填写顺序：</b>先完成佩戴前基线；佩戴并训练一段时间后，再单独填写佩戴后随访。</div>'+
+ '<h3 style="margin-top:16px">1. 最想改善的生活场景</h3>'+
+ map(Q.cosi,(g,i)=>qField('目标 '+(i+1)+'（选填）','<input type=text value="'+esc(g)+'" placeholder="例如：在餐厅能听清家人说话" oninput="Q.cosi['+i+']=this.value">')).join('')+
+ (brief?'<h3 style="margin-top:16px">2. 初步困难筛查</h3><div class=grid>'+
+ qField('最困难的环境','<select onchange="Q.quick.noise=this.value"><option value="">请选择</option>'+opts(['安静一对一','多人交谈/餐厅','课堂或会议','电话沟通'],Q.quick.noise)+'</select>')+
+ qField('是否有声源定位困难','<select onchange="Q.quick.space=this.value"><option value="">请选择</option>'+opts(['没有','偶尔','经常'],Q.quick.space)+'</select>')+
+ '</div><div class=field><label>听觉努力（0–10）</label><input type=range min=0 max=10 value="'+(Q.quick.effort||5)+'" oninput="Q.quick.effort=this.value"></div>':'')+
+ '</section>';
+ if(!brief){
+  h=h.replace('</section>','<details class=q-fold open><summary>3. APHAB：日常听觉困难（24题）</summary><p class=mini>A 从不，B 很少，C 偶尔，D 一半，E 通常，F 几乎总是，G 总是。</p>'+map(APHAB,([s,rev,txt],i)=>'<div class=q-item><div><span class=num>'+(i+1)+'</span> ['+s+(rev?' · 反向':'')+'] '+txt+'</div><select onchange="Q.aphab['+i+']=this.value"><option value="">请选择</option>'+map(['A 从不','B 很少','C 偶尔','D 一半','E 通常','F 几乎总是','G 总是'],(o,j)=>'<option value="'+j+'"'+(String(Q.aphab[i])===String(j)?' selected':'')+'>'+o+'</option>').join('')+'</select></div>').join('')+'</details><details class=q-fold><summary>4. SSQ12：言语、空间与声音质量（12题）</summary><p class=mini>0 分表示完全不能，10 分表示完全能够。</p>'+map(SSQ12,([k,txt],i)=>'<div class=q-item><div><span class=num>'+(i+1)+'</span> ['+k+'] '+txt+'</div><select onchange="Q.ssq12['+i+']=this.value"><option value="">请选择 0–10</option>'+map(Array.from({length:11},(_,j)=>j),j=>'<option value="'+j+'"'+(String(Q.ssq12[i])===String(j)?' selected':'')+'>'+j+'</option>').join('')+'</select></div>').join('')+'</details><details class=q-fold><summary>5. IOI-HA：助听器使用结果（8题）</summary>'+map(IOI,([q,os],i)=>'<div class=field><label>'+(i+1)+'. '+q+'</label><div class=chips>'+map(os,(o,j)=>'<button type="button" class="chip'+(String(Q.ioiHa[i])===String(j+1)?' sel':'')+'" onclick="Q.ioiHa['+i+']='+ (j+1) +';qRender()">'+(j+1)+' · '+o+'</button>').join('')+'</div></div>').join('')+'</details></section>');
+ }
+ if(brief){
+  h=h.replace('</section>','<details class=q-fold open><summary>3. 5分钟核心问卷（补充）</summary>'+qField('最明显的困难','<select onchange="Q.quick.main=this.value">'+opts(['听不到','听到但听不清','容易混淆相近音','听觉疲劳','声音太大或刺耳'],Q.quick.main)+'</select>')+qField('是否需要对方重复或放慢？','<select onchange="Q.quick.repeat=this.value">'+opts(['几乎不需要','偶尔','经常','几乎每次'],Q.quick.repeat)+'</select>')+qField('最常用的沟通策略（可多选后口头补充）','<input type=text placeholder="例如：看口型、请重复、移到安静处" oninput="Q.quick.strategy=this.value">')+qField('佩戴助听器后最明显的变化','<select onchange="Q.quick.benefit=this.value">'+opts(['安静中更清楚','噪声中有帮助','仍需猜测或看口型','更容易疲劳','声音刺耳','尚未使用'],Q.quick.benefit)+'</select>')+qField('当前最需要改善的方向','<select onchange="Q.quick.focus=this.value">'+opts(['基础听清','噪声中听语','区分辅音/关键词','声音舒适度','声源定位','减少疲劳'],Q.quick.focus)+'</select>')+'<p class=mini>以上内容与前面的目标场景、困难环境、空间听觉和听觉努力共同构成简易版问卷。</p></details></section>');
+ }
+ return h;
+}
+function qModePicker(){return '<div class="mode-modal-backdrop"><div class="mode-modal"><h2>选择信息收集模式</h2><p>请选择本次问卷的填写方式</p><div class="mode-modal-cards"><button type="button" onclick="qChooseMode(\'简洁版\')"><b>简洁版</b><span>核心问题，快速评估</span></button><button type="button" onclick="qChooseMode(\'详尽版\')"><b>详尽版</b><span>完整问卷，全面分析</span></button></div><button type="button" class="mode-cancel" onclick="qClose()">取消</button></div></div>'}
+function qChooseMode(mode){Q.profile.mode=mode;qRender();scrollTo(0,0)}
+function qOpen(edit=false,blank=false){
+ qEditing=!!edit;Q=freshQ(blank||!qEditing);qStep=0;qErr={};
+ document.body.classList.add('q-open');qRender();$('qOverlay').insertAdjacentHTML('beforeend',qModePicker());scrollTo(0,0);
+}
+function qClose(){document.body.classList.remove('q-open');$('qOverlay').innerHTML='';render()}
+function qRender(){
+ let savedScroll=document.querySelector('.q-mask')?.scrollTop||0;
+ let steps='<div class=q-steps>'+map(QT,(t,i)=>'<button type=button class="q-step '+(i===qStep?'on':i<qStep?'done':'')+'" onclick="qStep='+i+';qErr={};qRender()"><i>'+(i<qStep?'✓':i+1)+'</i>'+t+'</button>').join('')+'</div><div class=bar><i style="width:'+((qStep+1)/QT.length*100)+'%"></i></div>';
+ let body=[qStep1,qStep2,qStep3][qStep]();
+ let left=qStep===QT.length-1?'<label class=q-consent style="margin:0;flex:1;max-width:640px"><input type=checkbox '+(Q.consent?'checked':'')+' onchange="Q.consent=this.checked"><span>我已阅读并了解上述说明，同意用于康复记录 *</span></label>':'<span class=mini>第 '+(qStep+1)+' / '+QT.length+' 步 · 资料仅保存在当前浏览器</span>';
+ let foot='<div class="q-foot '+(qStep===0?'inside':'')+'">'+left+'<div class=right>'+(qStep>0?btn('上一步','qStep--;qErr={};qRender()'):(qEditing?btn('取消修改','qClose()'):''))+
+ (qStep<QT.length-1?btn('下一步','qNext()','primary'):btn(qEditing?'保存并更新档案':'完成问卷，进入系统','qSubmit()','primary'))+'</div></div>';
+ let bodyWithFoot=qStep===0&&body.trim().endsWith('</section>')?body.trim().slice(0,-10)+foot+'</section>':body;
+ $('qOverlay').innerHTML='<div class=q-mask><div class=q-top><div class="wrap"><div class="brand">听见生活 <span>· 助听前后言语康复</span></div><span class=tag>'+(qEditing?'更新入组问卷':'进入前问卷 · 建档')+'</span></div></div>'+
+ '<div class=q-stepbar>'+steps+'</div><div class=q-shell>'+bodyWithFoot+(qStep===0?'':foot)+'</div></div>';
+ let mask=document.querySelector('.q-mask');if(mask)mask.scrollTop=savedScroll;
+}
+function qNext(){
+ qErr={};
+ if(qStep===0){
+  if(!Q.profile.name.trim())qErr.name='请填写称呼';
+  let age=Number(Q.profile.age);if(!Q.profile.age||isNaN(age)||age<1||age>120)qErr.age='请填写 1–120 之间的年龄';
+ }else if(qStep===1){
+  if(Q.hasUnaided&&![...Q.unaided.R,...Q.unaided.L].some(v=>v!=null))qErr.audio='请至少填写一只耳朵的阈值，或取消勾选「我有佩戴前裸耳听力图」';
+ }
+ if(Object.keys(qErr).length){qRender();toast('请先补全标有提示的必填项');let h=document.querySelector('#qOverlay .q-hint');if(h&&h.scrollIntoView)h.scrollIntoView({block:'center'});return}
+ qStep++;qRender();scrollTo(0,0);
+}
+function qSubmit(){
+ if(!Q.consent){toast('请先勾选底部「我已阅读并了解上述说明」');return}
+ qErr={};if(!Q.profile.name.trim())qErr.name='请填写称呼';
+ let age=Number(Q.profile.age);if(!Q.profile.age||isNaN(age)||age<1||age>120)qErr.age='请填写 1–120 之间的年龄';
+ if(Object.keys(qErr).length){qStep=0;qRender();toast('请先完善基本信息：'+Object.values(qErr)[0]);return}
+ state.profile={...Q.profile,quick:{...Q.quick},name:Q.profile.name.trim(),age:Number(Q.profile.age),qDone:true,qDoneAt:today()};
+ state.audio={unaided:Q.hasUnaided?clone(Q.unaided):emptyAudio(),aided:Q.hasAided&&Q.hasUnaided?clone(Q.aided):emptyAudio(),
+  recheck:Q.hasRecheck&&Q.hasUnaided?clone(Q.recheck):null,image:state.audio.image||''};
+ if(!qEditing)state.cosi=Q.cosi.map(g=>({goal:g.trim(),before:null,after:null,benefit:null}));
+ else Q.cosi.forEach((g,i)=>{if(state.cosi[i])state.cosi[i].goal=g.trim()});
+ if(Q.profile.mode==='详尽版'){
+  state.aphab=state.aphab||{unaided:Array(24).fill(null),aided:Array(24).fill(null)};
+  state.ssq12=state.ssq12||{base:Array(12).fill(null),follow:Array(12).fill(null)};
+  state.aphab.unaided=Q.aphab.map(v=>v===''?null:Number(v));
+  state.ssq12.base=Q.ssq12.map(v=>v===''?null:Number(v));
+  state.ioiHa=Q.ioiHa.map(v=>v===''?null:Number(v));
+ }
+ state.modelPlan=null;state.detailedPlan=null;state.choiceIndex=0;state.detailGenerating=false;state.profileUpdatedAt=new Date().toLocaleString('zh-CN');state.planGenerating=false;
+ save();qClose();toast(qEditing?'个人信息已更新，请重新生成康复计划':'问卷已完成，欢迎使用「'+state.profile.name+'」的康复计划');
+}
+
+/* ===== 导航与页面 ===== */
+function nav(){
+ let n=[['home','首页'],['compare','听力与计划'],['scales','评估量表'],['train','训练与记录'],['report','报告']];
+ if(state.profile&&state.profile.mode==='简洁版')n=n.filter(x=>x[0]!=='scales');
+ $('nav').innerHTML=map(n,([p,t])=>btn(t,"go('"+p+"')",state.page===p?'active':'')).join('');
+}
+function trainingCards(plan){
+ return card('<h2>从听力变化到生活音素</h2><p class=mini>系统先定位前后测听变化对应的言语频段，再把频段转成患者生活中需要听清的音素和关键词，最后安排由易到难的助听器适应训练。</p><div class=priority-legend><span class="pill high">重点</span>改善 ≥25 dB 或残余缺口 ≥20 dB <span class="pill mid">巩固</span>改善 10–24 dB 或残余缺口 10–19 dB <span class="pill low">维持</span>改善＜10 dB 且残余缺口＜10 dB</div>'+(plan.goals.length?'<div class=info>本阶段生活目标 '+plan.goals.map(g=>esc(g.goal)).join('；')+'</div>':'')+map(plan.bandPlans.filter(b=>b.tier!=='na'),b=>'<div class="gap '+b.tier+'"><span class="pill '+b.tier+'">'+(b.tier==='high'?'重点':b.tier==='mid'?'巩固':'维持')+'</span><strong>'+b.name+' · '+b.phoneme.label+'</strong><p>测听变化 '+(b.gain==null?'待补充':b.gain+' dB')+'，残余缺口 '+(b.gap==null?'待补充':b.gap+' dB')+'</p><p><b>关注声音</b> '+b.phoneme.sounds+'<br><b>生活关键词</b> '+b.phoneme.words+'</p><p><b>训练内容</b> '+(b.bi===0?'佩戴助听器，在安静环境听辨元音、声调和短句，先指认再复述。':b.bi===1?'佩戴助听器，听辨人名、数字、时间和地点，重点确认中频辅音与关键词。':'佩戴助听器，二选一辨听清辅音和词尾，再把词放入医院、电话或餐厅短句中。')+'</p><small>每天 5–10 分钟，达到约 80% 正确后增加句长或加入轻度背景声。</small></div>').join('')+map(plan.training.filter(t=>!t.title.includes('基础')&&!t.title.includes('噪声')&&!t.title.includes('空间')),t=>'<div class=gap><strong>'+t.title+'</strong><p>'+t.why+'</p><p>'+t.content+'</p><small>'+t.dose+'</small></div>').join('')+'<p class=mini>计划用于助听器适应和沟通训练，不能替代言语测听、真耳分析或听力师调机。依据 <a href="https://pubs.asha.org/doi/10.1044/2022_AJA-21-00252">ASHA 成人听觉康复指南</a> 与 <a href="https://pubmed.ncbi.nlm.nih.gov/31613823/">Stropahl 等，2020</a>。</p>');
+}
+function home(){
+ let p=state.profile||{},plan=buildPlan(),u=state.audio.unaided,pr=pta4(u.R),pl=pta4(u.L),ap=scoreAphab(),io=scoreIoi(),last=state.daily.at(-1);
+ let graded=plan.cosi.filter(g=>g.benefit!=null).length;
+ let scaleEntry=p.mode==='简洁版'?'':btn('补充问卷信息','qOpen(true)');
+ return '<div class="page-title"><div><h1>'+esc(p.name||'你好')+'，今日康复建议</h1><span>根据佩戴前后听力变化安排练习</span></div><div class=actions>'+btn('查看听力变化',"go('compare')",'primary')+scaleEntry+'</div></div>'+
+ '<div class=metrics>'+[
+  ['佩戴前裸耳 PTA4',(pr==null||pl==null)?'待补充':'右 '+pr+' / 左 '+pl+' dB'],
+  ['重点变化频段',plan.hasAided?plan.high.length+' 个':'待录入助听听阈'],
+  ['COSI 目标已评',graded+' / '+plan.cosi.length],
+  ['最近听觉努力',last?last.effort+' / 10':'未记录']
+ ].map(x=>'<div class=metric><small>'+x[0]+'</small><strong style="font-size:19px">'+esc(x[1])+'</strong></div>').join('')+'</div>'+
+ '<div class=grid>'+card('<h2>按变化强度排出的优先训练</h2>'+
+ (plan.hasAided?map(plan.bandPlans.filter(b=>b.tier!=='na'),b=>
+  '<div class="gap '+b.tier+'"><span class="pill '+b.tier+'">'+(b.tier==='high'?'重点':b.tier==='mid'?'巩固':'维持')+'</span> <strong>'+b.name+'</strong>'+
+  '<small>平均功能性改善 '+(b.gain==null?'待补充':b.gain+' dB')+'，残余缺口 '+(b.gap==null?'待补充':b.gap+' dB')+' · '+b.focus+'</small></div>').join(''):
+  '<div class=notice>尚未录入佩戴后助听听阈，暂时无法计算频段变化强度。可在「我的档案」中修改问卷补录，也可先完成 COSI 与量表基线。</div>')+
+ btn('进入今日训练',"go('train')",'primary'))+
+ (p.mode==='简洁版'?'':card('<h2>评估完成度</h2><ul class=report-list>'+[
+  ['COSI 沟通目标',plan.cosi.filter(g=>g.goal).length+' / 3','cosi'],
+  ['APHAB（24 题）',p.mode==='详尽版'&&ap.global.u!=null?'已完成进入前基线':(ap.global.u!=null&&ap.global.a!=null?'已测：「未佩戴 / 佩戴」':'待填写'),'aphab'],
+  ['SSQ12（12 题）',p.mode==='详尽版'&&scoreSsq().all.base!=null?'已完成进入前基线':(scoreSsq().all.base!=null?'基线已测':'待填写'),'ssq12'],
+  ['IOI-HA（7 题）',p.mode==='详尽版'&&io.n?'已完成进入前基线':(io.n?'已答 '+io.n+' / 7':'待填写'),'ioiha'],
+  ['噪声下句子/关键词',state.sin.length?state.sin.length+' 条记录':'待录入','sin']
+ ].map(([k,v,t])=>'<li><span>'+k+'</span><b>'+v+' '+btn('前往',"state.sTab='"+t+"';go('scales')")+'</b></li>').join('')+'</ul>'))+'</div>';
+}
+function compare(){
+ let plan=buildPlan(),a=state.audio,uc=plan.unaided;
+ let rowsHtml=map(plan.rows,r=>'<tr><td>'+(r.f>=1000?r.f/1000+'k':r.f)+'</td>'+
+  '<td>'+(a.unaided.R[r.i]==null?'—':a.unaided.R[r.i])+' / '+(a.unaided.L[r.i]==null?'—':a.unaided.L[r.i])+'</td>'+
+  '<td>'+(a.aided.R[r.i]==null?'—':a.aided.R[r.i])+' / '+(a.aided.L[r.i]==null?'—':a.aided.L[r.i])+'</td>'+
+  '<td><b>'+(r.gain==null?'—':'+'+r.gain)+'</b></td>'+
+  '<td>'+(r.gap==null?'—':r.gap)+'</td>'+
+  '<td><span class="pill '+r.tier+'">'+(r.tier==='high'?'重点':r.tier==='mid'?'巩固':r.tier==='low'?'维持':'待补充')+'</span></td></tr>').join('');
+ return '<div class="page-title"><h1>听力变化与康复计划</h1><span>佩戴前后频段对比</span></div>'+
+ card('<div class=compare-grid><div><div class=chart>'+chart(mainCurves())+'</div>'+chartLegend()+'</div><div>'+
+ (a.image?'<div style="margin-top:12px"><b class=mini>原始听力图照片</b><img src="'+a.image+'" alt="听力图报告" style="max-width:100%;max-height:260px;border:1px solid var(--line);border-radius:9px;margin-top:6px"></div>':'')+
+ '<h2>各频率变化强度</h2><table class=tb><thead><tr><th>频率 Hz</th><th>裸耳 R / L</th><th>助听 R / L</th><th>改善 dB</th><th>缺口 dB</th><th>强度</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div></div>'+
+ '<p class=mini>残余缺口 = 助听听阈 − 香蕉图下沿示意值（'+BANANA_LOW.join('/')+' dB）；缺口 ≥20 dB 或改善 ≥25 dB 标为「重点」，提示需重点练习或复诊核查放大。数值为双耳均值（未测耳不计入）。</p>'+
+ '<div class=info><b>为什么这样比较？</b>裸耳听力图在佩戴助听器前后通常不会因助听器本身而改变；因此「佩戴前裸耳 vs 佩戴后助听听阈」才是同一患者、同一频率、不同聆听条件下的功能性变化。声场助听听阈对非线性助听器只反映最轻可听声，不能替代真耳分析（REM）或预测言语识别率（Kuk & Ludvigsen, 2014；Dornhoffer et al., 2020）。</div>')+
+ (uc?'<div class="notice"><b>裸耳复测安全监测：</b>'+(uc.flag?'与佩戴前基线相比，单频差异最大 '+uc.max+' dB、PTA4 差异最大 '+uc.dp+' dB，已达到需复评范围，建议重新进行专业听力评估，以排除听力变化或测量误差（不作「康复失败」判断）。':'裸耳复测差异处于重复测量波动范围内（单频最大 '+uc.max+' dB，PTA4 最大 '+uc.dp+' dB），暂未提示明显新变化。')+'</div>':'')+
+ '<div class=grid>'+card('<h2>按变化强度生成的言语康复计划</h2>'+
+ (plan.hasAided?map(plan.bandPlans.filter(b=>b.tier!=='na'),b=>'<div class="gap '+b.tier+'"><span class="pill '+b.tier+'">'+(b.tier==='high'?'重点':b.tier==='mid'?'巩固':'维持')+'</span> <strong>'+b.name+'</strong>'+
+  '<small>平均功能性改善 '+(b.gain==null?'—':'+'+b.gain+' dB')+' · 残余缺口 '+(b.gap==null?'—':b.gap+' dB')+'</small><span>'+b.task+'</span></div>').join(''):
+  '<div class=notice>请先录入个人信息和佩戴后助听听阈，系统才能按频段变化制定计划。<br>'+btn('录入个人信息','qOpen(true)','primary')+'</div>')+
+ '<h3 style="margin-top:16px">结合量表与 COSI 的调整</h3>'+
+ (plan.extra.length?map(plan.extra,x=>'<div class=gap><span>'+x+'</span></div>').join(''):'<p class=mini>完成 APHAB、SSQ12 与 COSI 后，计划会自动结合最弱维度与你的个人目标。</p>'))+
+ card('<h2>下一步</h2>'+btn('开始今日训练',"go('train')",'primary')+' '+btn('补充问卷信息','qOpen(true)')+
+ '<div class=gap style="margin-top:14px"><strong>复诊时建议讨论</strong><span>是否需要真耳分析（REM）验证目标增益？助听听阈仍偏高的频段是否需要调整放大或耳塞/耳模？</span></div>')+'</div>';
+}
+function train(){
+ let plan=buildPlan(),top=plan.bandPlans.filter(b=>b.tier!=='na').sort((a,b)=>(b.tier==='high'?2:b.tier==='mid'?1:0)-(a.tier==='high'?2:a.tier==='mid'?1:0))[0]||plan.bandPlans[0];
+ let sentences=top.bi===0?['请你明天下午三点到医院复诊。','请把窗边那本蓝色的书递给我。']:
+  top.bi===1?['请你明天下午三点到医院复诊。','会议室在二楼东侧，请带上身份证。']:
+  ['请说清楚是「四」还是「十」，以及「睡觉」还是「水饺」。','他在餐厅靠窗的位置，穿着浅色衬衫。'];
+ let sent=sentences[state.daily.length%sentences.length],keys=['时间','地点','人物','数量'];
+ if(state.detailGenerating)return card('<div class=loading-panel><span class="loading-dot"></span><h2>正在生成详细训练内容</h2><p>请等待大模型根据患者问卷、前后测听变化和月度计划整理训练方案。</p></div>');
+ if(!state.detailedPlan?.weeks?.length)return card('<div class=detail-required><h2>请先生成详细训练方案</h2><p>完成月度计划后，点击“生成详细训练方案”。系统会根据患者当前情况生成音的听辨、音节、字词和短句训练内容。</p><button class="primary" type="button" onclick="go(\'home\')">返回生成月度计划</button></div>');
+ return dailyDetailedCard(state.detailedPlan);
+ return (state.detailGenerating?card('<div class=loading-panel><span class="loading-dot"></span><h2>正在生成今日详细训练内容</h2><p>系统正在根据患者问卷、前后测听变化和月度计划整理音、音节、字词及短句练习。</p></div>'):(state.detailedPlan?.weeks?.length?dailyDetailedCard(state.detailedPlan):dailyFallbackCard(top)))+card('<h2>短句关键词练习</h2><p class=mini>请佩戴助听器，在安静环境中完成本次练习。</p><p id=trainSent style="font-size:19px;color:var(--ink)">“'+esc(sent)+'”</p>'+ 
+ '<div class=actions>'+btn('播放语句','speak()','primary')+'</div><div class=chips style="margin-top:12px">'+
+ map(keys,(x,i)=>'<label class=chip><input type=checkbox id=kw'+i+'> '+x+'</label>').join('')+'</div>'+
+ '<p class=mini style="margin-top:10px">勾选你实际听清的关键信息，保存后会自动计入每日记录。</p>'+
+ '<div class=field><label>今天主要在哪个场景交流？</label><select id=dScene>'+opts(['家庭交流','医院问诊','课堂或会议','餐厅聚会','电话沟通','户外'],state.scene||'家庭交流')+'</select></div>'+
+ '<div class=field><label>听觉努力（0 完全不费力，10 非常费力）</label><div class=scale id=dEffort>'+
+ map(Array.from({length:11},(_,i)=>i),i=>btn(i,"pickEffort("+i+")",state.effort===i?'sel':'')).join('')+'</div></div>'+
+ '<div class=field><label>本次使用的沟通策略（可多选）</label><div class=chips>'+
+ map(['请对方重复','请对方放慢','面向说话者','移到安静处','确认关键词'],(x,i)=>'<label class=chip><input type=checkbox id=st'+i+'> '+x+'</label>').join('')+'</div></div>'+
+ btn('保存今日训练与记录','saveDaily()','primary'))+
+ card('<h2>沟通修复练习</h2><p>没听清时可以这样说，减少猜测与听觉疲劳：</p>'+
+ map(['请再说一遍。','请说慢一点。','你是说下午三点吗？'],x=>'<div class=gap><span>'+x+'</span></div>').join(''));
+}
+function dailyFallbackCard(top){let ph=top.phoneme||BAND_PHONEME[top.bi]||BAND_PHONEME[1];let block=(title,arr)=>'<details class=daily-option><summary>'+title+'<span>查看本项训练</span></summary><div class=daily-items>'+arr.map(x=>'<label><input type=checkbox> <span>'+esc(x)+'</span></label>').join('')+'</div></details>';return card('<div class=daily-plan-head><div><span class=tag>当前重点 · '+esc(top.name)+'</span><h2>今日详细训练</h2></div></div><p class=mini>以下内容根据患者当前重点频段生成。生成详细方案后会替换为个体化的音节和词语。</p>'+block('声音听辨',[ph.sounds])+block('音节与最小对立词',['巴—达','妈—拿','四—十'])+block('字词听辨',[ph.words])+block('短句与生活场景',['请听清时间、地点和人物，再复述关键词。']));}
+function dailyDetailedCard(plan){
+ let wi=Math.min(3,Math.floor(state.daily.length/7)),w=plan.weeks[wi]||plan.weeks[0],day=(state.daily.length%7)+1;
+ let bank=[['声音听辨',w.syllables],['音节与最小对立词',w.minimal_pairs],['字词听辨',w.words],['短句与生活场景',w.sentences]].flatMap(([type,arr])=>(arr||[]).map(x=>({type,text:x}))),idx=Math.min(state.choiceIndex||0,Math.max(0,bank.length-1)),q=bank[idx];
+ if(!q)return card('<div class=detail-required><h2>当前没有可练习内容</h2><p>请重新生成详细训练方案。</p></div>');
+ let sameType=bank.filter(x=>x.type===q.type&&x.text!==q.text).map(x=>x.text),fallback={
+  '声音听辨':['/s/','/sh/','/f/','/ch/'],
+  '音节与最小对立词':['四（si） vs 十（shi）','撒（sa） vs 沙（sha）','发（fa） vs 花（hua）'],
+  '字词听辨':['时间','地点','电话','医院'],
+  '短句与生活场景':['请给我一杯水。','我们下午去医院。','请把电视声音调小。']
+ }[q.type]||[];
+ let distractors=[...sameType,...fallback.filter(x=>x!==q.text)],options=shuffleChoiceOptions([q.text,...distractors.slice(0,2)],idx);
+ let isLast=idx>=bank.length-1;
+ return card('<div class=single-train-page><div class=daily-plan-head><span class=tag>'+esc(displayWeek(w.week,wi))+' · 第'+day+'天</span><span class=mini>第 '+(idx+1)+' / '+bank.length+' 题</span><h2>听辨训练</h2><p>'+esc(w.focus||'根据患者当前情况完成本周训练')+'</p></div><div class=question-stage><span class=question-type>'+esc(q.type)+'</span><h2>请先播放声音，再选择你听到的内容</h2><button class=play-main type=button onclick="speakChoice(\''+esc(q.text).replace(/'/g,"\\'")+ '\')">▶ 播放</button><div class=answer-grid>'+options.map(o=>'<button type=button class=answer-button onclick="selectChoice(this,\''+esc(q.text).replace(/'/g,"\\'")+ '\')">'+esc(o)+'</button>').join('')+'</div></div><div class=question-nav>'+btn('上一题','prevChoice()')+btn(isLast?'完成训练并查看记录':'下一题','nextChoice()','primary')+'</div></div>');
+}
+function nextChoice(){let plan=state.detailedPlan,weeks=plan?.weeks||[],wi=Math.min(3,Math.floor(state.daily.length/7)),w=weeks[wi]||weeks[0],bank=[...(w?.syllables||[]),...(w?.minimal_pairs||[]),...(w?.words||[]),...(w?.sentences||[])];if((state.choiceIndex||0)>=Math.max(0,bank.length-1)){state.choiceIndex=0;state.qDone=true;state.qDoneAt=today();save();state.sTab='daily';go('scales');return}state.choiceIndex=(state.choiceIndex||0)+1;save();render()}
+function prevChoice(){state.choiceIndex=Math.max(0,(state.choiceIndex||0)-1);save();render()}
+function speak(){if('speechSynthesis' in window){let e=$('trainSent'),u=new SpeechSynthesisUtterance(e?e.textContent.replace(/[“”]/g,''):'请你明天下午三点到医院复诊');u.lang='zh-CN';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}else toast('当前浏览器不支持语音播放')}
+function getChineseVoice(){let vs=speechSynthesis.getVoices? speechSynthesis.getVoices():[];return vs.find(v=>/^zh-CN/i.test(v.lang)&&/female|女|xiaoxiao|yunxi/i.test(v.name))||vs.find(v=>/^zh-CN/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}
+function speakChoice(text){if(!('speechSynthesis' in window)){toast('当前浏览器不支持语音播放');return}let raw=String(text),cn=(raw.match(/[\u4e00-\u9fff]+/g)||[]).join('');let spoken=cn||raw.replace(/[a-zA-Z]+/g,'').replace(/[()（）\[\]]/g,'').trim()||raw;let u=new SpeechSynthesisUtterance(spoken);u.lang='zh-CN';u.rate=.76;u.pitch=1;u.volume=.92;let voice=getChineseVoice();if(voice)u.voice=voice;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function shuffleChoiceOptions(items,seed){let a=items.slice();for(let i=a.length-1;i>0;i--){let j=(seed*7+i*3+1)% (i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function selectChoice(el,answer){let box=el.parentElement;box.querySelectorAll('.choice-option,.answer-button').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');let host=el.closest('.question-stage,.choice-question');if(host)host.dataset.answer=answer;}
+function pickEffort(i){state.effort=i;document.querySelectorAll('#dEffort button').forEach((b,j)=>b.classList.toggle('sel',j===i))}
+function saveDaily(){
+ let keys=[0,1,2,3].filter(i=>document.getElementById('kw'+i)?.checked).length;
+ let strats=[0,1,2,3,4].filter(i=>document.getElementById('st'+i)?.checked).map(i=>['请对方重复','请对方放慢','面向说话者','移到安静处','确认关键词'][i]);
+ state.scene=$('dScene').value;state.daily.push({date:today(),scene:state.scene,effort:state.effort??'未填',keywords:keys,strats});
+ save();toast('已保存，报告会汇总这条记录');go('train');
+}
+function scales(){
+ let tab=state.sTab||'cosi',ap=scoreAphab(),ss=scoreSsq(),io=scoreIoi();
+ let tabs=[['cosi','COSI 目标'],['aphab','APHAB'],['ssq12','SSQ12'],['ioiha','IOI-HA'],['sin','噪声下言语'],['daily','每日记录']];
+ let h='<div class=hero><span class=tag>标准化结局指标</span><h1>用经过验证的量表补齐听力图之外的信息</h1>'+
+ '<p>客观听力图与主观体验相关性有限，需并列评估；所有量表均标注文献出处与计分方式。</p></div>'+
+ '<div class=tabs>'+map(tabs,([k,t])=>btn(t,"state.sTab='"+k+"';render()",tab===k?'active':'')).join('')+'</div>';
+ if(tab==='cosi')h+=cosiCard();
+ if(tab==='aphab')h+=aphabCard(ap);
+ if(tab==='ssq12')h+=ssq12Card(ss);
+ if(tab==='ioiha')h+=ioihaCard(io);
+ if(tab==='sin')h+=sinCard();
+ if(tab==='daily')h+=dailyCard();
+ return h;
+}
+function cosiCard(){let g=state.cosi;
+ return card('<h2>COSI · 以患者为中心沟通目标</h2><p class=mini>先写下想改善的生活场景；只有填写了目标，才需要进行后续评分。</p>'+
+ map(g,(x,i)=>'<div class=gap><div class=field><label>目标 '+(i+1)+'（选填）</label><input type=text value="'+esc(x.goal)+'" placeholder="例如：在餐厅听清家人说话" oninput="setCosi('+i+',\'goal\',this.value)"></div>'+
+ (x.goal.trim()?'' : '<div class="empty-score">填写目标后，再评估这个场景的困难程度和改善情况</div>')+
+ '<div class=grid3>'+
+ '<div class=field><label>佩戴前困难程度（1–5）</label><div class=scale>'+map([1,2,3,4,5],v=>btn(v,"setCosi("+i+",'before',"+v+")",x.before===v?'sel':'')).join('')+'</div></div>'+
+ '<div class=field><label>佩戴后最终能力（1–5）</label><div class=scale>'+map([1,2,3,4,5],v=>btn(v,"setCosi("+i+",'after',"+v+")",x.after===v?'sel':'')).join('')+'</div></div>'+
+ '<div class=field><label>改善幅度（1–5）</label><div class=scale>'+map([1,2,3,4,5],v=>btn(v,"setCosi("+i+",'benefit',"+v+")",x.benefit===v?'sel':'')).join('')+'</div></div>'+
+ '</div></div>').join('')+
+ '<div class=info>当「佩戴后最终能力」与「改善幅度」均 ≥4 分，可视为该目标达成较好；若某目标改善 ≤2 分，建议将其列为复诊与训练重点。</div>');
+}
+function setCosi(i,k,v){state.cosi[i][k]=v;save();render()}
+function aphabCard(ap){
+ let labels={EC:'交流轻松度 EC',RV:'混响环境 RV',BN:'背景噪声 BN',AV:'声音厌恶度 AV'};
+ let mode=state.scaleMode==='follow'?'a':'u',arr=mode==='u'?state.aphab.unaided:state.aphab.aided;
+ return card('<h2>APHAB · 分阶段填写助听获益</h2><p class=mini>同一题一次只填写一个时间点。请先完成佩戴前基线，经过佩戴和训练后，再填写佩戴后随访；两次结果独立保存。</p>'+
+ '<div class="mode-switch">'+btn('① 佩戴前 / 基线',"state.scaleMode='base';render()",mode==='u'?'active':'')+btn('② 佩戴后 / 随访',"state.scaleMode='follow';render()",mode==='a'?'active':'')+'</div>'+
+ '<div class="mode-note">'+(mode==='u'?'当前填写：未佩戴时的真实体验。':'当前填写：佩戴一段时间后的真实体验。')+'</div>'+
+ '<p class=mini>Cox & Alexander (1995)；A–G 对应发生频率。系统将在两个阶段完成后计算获益。</p>'+
+ '<div class=info>结果解读：Cox & Alexander 报告单一分量表 95% 临界差约 26%、获益分约 33%；APHAB-Global（EC/RV/BN 均值）临界差约 17–18%，但获益分依赖未助听基线，应结合基线水平判断（Humes et al., 2025）。AV 获益为负较常见，提示放大后环境声不适，应向听力师反馈。</div>'+
+ '<div class=grid3>'+map(['EC','RV','BN','AV'],k=>'<div class=gap><strong>'+labels[k]+'</strong><small>未佩戴 '+(ap[k].u==null?'—':ap[k].u+'%')+' · 佩戴 '+(ap[k].a==null?'—':ap[k].a+'%')+'</small><b>获益 '+(ap[k].benefit==null?'—':(ap[k].benefit>0?'+':'')+ap[k].benefit+' 个百分点')+'</b></div>').join('')+
+ '<div class=gap style="border-left-color:var(--blue)"><strong>APHAB-Global</strong><small>未佩戴 '+(ap.global.u==null?'—':ap.global.u+'%')+' · 佩戴 '+(ap.global.a==null?'—':ap.global.a+'%')+'</small><b>获益 '+(ap.global.benefit==null?'—':(ap.global.benefit>0?'+':'')+ap.global.benefit+' 个百分点')+'</b></div></div>'+
+ '<h3 style="margin-top:18px">逐题填写（中文改编，正式评估请以授权原版量表为准）</h3>'+
+ map(APHAB,([s,rev,txt],i)=>'<div class=q-item><div><span class=num>'+(i+1)+'</span> ['+s+(rev?' · 反向':'')+'] '+txt+'</div>'+
+ '<select onchange="setAphab('+i+',\''+mode+'\',this.value)"><option value="">请选择频率…</option>'+map(['A 从不','B 很少','C 偶尔','D 一半','E 通常','F 几乎总是','G 总是'],(o,j)=>'<option value="'+j+'"'+(arr[i]===j?' selected':'')+'>'+o+'</option>').join('')+'</select></div>').join('')+
+ '<p class=mini style="margin-top:10px">提示：通常佩戴 4–8 周后填写「佩戴」栏；未佩戴栏可在验配前作为基线填写。</p>');
+}
+function setAphab(i,c,v){state.aphab[c==='u'?'unaided':'aided'][i]=v===''?null:Number(v);save();render()}
+function ssq12Card(ss){
+ let ans=map(Array.from({length:11},(_,i)=>i),v=>'<option value="'+v+'">'+v+'</option>').join('');
+ let mode=state.scaleMode==='follow'?'follow':'base',arr=state.ssq12[mode];
+ return card('<h2>SSQ12 · 分阶段填写</h2><p class=mini>先完成佩戴前基线，经过佩戴和训练后再完成佩戴后随访。同一题一次只显示一个时间点，避免两次体验相互影响。</p>'+
+ '<div class="mode-switch">'+btn('① 佩戴前 / 基线',"state.scaleMode='base';render()",mode==='base'?'active':'')+btn('② 佩戴后 / 随访',"state.scaleMode='follow';render()",mode==='follow'?'active':'')+'</div>'+
+ '<div class="mode-note">'+(mode==='base'?'当前填写：未佩戴时的主观能力。':'当前填写：佩戴一段时间后的主观能力。')+'</div>'+
+ '<p class=mini>Noble et al. (2013)。0 分完全不能，10 分完全能。</p>'+
+ '<div class=grid3>'+map(['S','P','Q'],k=>'<div class=gap><strong>'+ss[k].label+'</strong><small>基线 '+(ss[k].base==null?'—':ss[k].base)+' · 随访 '+(ss[k].follow==null?'—':ss[k].follow)+'</small><b>变化 '+(ss[k].delta==null?'—':(ss[k].delta>0?'+':'')+ss[k].delta)+'</b></div>').join('')+
+ '<div class=gap style="border-left-color:var(--blue)"><strong>总分均值</strong><small>基线 '+(ss.all.base==null?'—':ss.all.base)+' · 随访 '+(ss.all.follow==null?'—':ss.all.follow)+'</small><b>变化 '+(ss.all.delta==null?'—':(ss.all.delta>0?'+':'')+ss.all.delta)+'</b></div></div>'+
+ map(SSQ12,([k,txt],i)=>'<div class=q-item><div><span class=num>'+(i+1)+'</span> ['+k+'] '+txt+'</div>'+
+ '<select onchange="setSsq('+i+',\''+mode+'\',this.value)"><option value="">请选择 0–10…</option>'+map(Array.from({length:11},(_,j)=>j),j=>'<option value="'+j+'"'+(arr[i]===j?' selected':'')+'>'+j+'</option>').join('')+'</select></div>').join('')+
+ '<p class=mini style="margin-top:10px">基线和随访两列可分别在不同时间点填写；随访分数上升表示自评能力改善。</p>');
+}
+function setSsq(i,c,v){state.ssq12[c][i]=v===''?null:Number(v);save();render()}
+function ioihaCard(io){
+ return card('<h2>IOI-HA · 助听器使用结果</h2><p class=mini>Cox & Alexander (2002, <i>Int J Audiol</i>)；中文版 Liu et al. (2011)。前 7 个结局条目各按 1–5 计分，总分 7–35；第 8 题用于选择常模分组，不计入总分。</p>'+
+ '<div class=info>当前总分：'+(io.sum==null?'待填写':io.sum+' / 35（均分 '+io.avg+'）')+'。IOI-HA 常分为内省维度（题 1、2、4、7）与社会互动维度（题 3、5、6）解读；均分 ≥4 通常提示结果较好，具体应结合个人期望。</div>'+
+ map(IOI,([q,optsList],i)=>'<div class=field><label>'+(i+1)+'. '+q+'</label><div class=chips>'+
+ map(optsList,(o,j)=>'<button type=button class="chip'+(state.ioiHa[i]===(j+1)?' sel':'')+'" onclick="setIoi('+i+','+(j+1)+')">'+(j+1)+' · '+o+'</button>').join('')+'</div></div>').join(''));
+}
+function setIoi(i,v){state.ioiHa[i]=v;save();render()}
+function sinCard(){
+ let rows=state.sin.slice().reverse();
+ return card('<h2>噪声下句子 / 关键词测试</h2><p class=mini>Killion et al. (2004, <i>JASA</i>) QuickSIN；Nilsson et al. (1994, <i>JASA</i>) HINT；普通话版 M-QuickSIN：陈艾婷等 (2010)、周蕊等 (2014, <i>临床耳鼻咽喉头颈外科杂志</i>)，计分公式 <b>SNR loss = 24.5 − 答对关键词数</b>（6 句 × 5 词 = 30 词）。</p>'+
+ '<div class=grid><div class=field><label>测试条件</label><select id=snCond>'+opts(['佩戴前（裸耳）','佩戴后（助听）'],'佩戴后（助听）')+'</select></div>'+
+ '<div class=field><label>测试方法</label><select id=snTest onchange="toggleSin()">'+opts(['M-QuickSIN（普通话，30 关键词）','其他噪声下句子/关键词测试'],'M-QuickSIN（普通话，30 关键词）')+'</select></div></div>'+
+ '<div class=grid><div class=field><label>答对关键词数</label><input id=snWords type=number min=0 max=30 value="20" oninput="sinCalc()"></div>'+
+ '<div class=field><label>计算所得 SNR loss（dB）</label><input id=snLoss type=number step=0.1 readonly></div></div>'+
+ '<div class=grid id=snExtra style="display:none"><div class=field><label>关键词总数</label><input id=snTotal type=number min=1 value="30"></div>'+
+ '<div class=field><label>测试信噪比 SNR（dB）或 SNR-50</label><input id=snSnr type=number step=0.5 placeholder="例如：5"></div></div>'+
+ '<div class=field><label>备注（词表、给声级、耳别等）</label><input id=snNote type=text placeholder="例如：右耳，65 dB SPL，表 3"></div>'+
+ btn('保存测试结果','saveSin()','primary')+
+ '<h3 style="margin-top:18px">历史记录与前后对比</h3>'+
+ (rows.length?'<table class=tb><thead><tr><th>日期</th><th>条件</th><th>方法</th><th>关键词</th><th>SNR loss / 正确率</th><th>备注</th></tr></thead><tbody>'+
+  map(rows,r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.cond)+'</td><td>'+esc(r.test)+'</td><td>'+r.words+' / '+r.total+'</td><td>'+r.loss+' dB · '+r.pct+'%</td><td>'+esc(r.note||'—')+'</td></tr>').join('')+'</tbody></table>':'<p class=mini>暂无记录。</p>')+
+ '<div class=notice>测试须由专业人员在校准后的隔声环境中按标准化词表实施；网页内嵌的朗读仅作训练演示，<b>不是</b>正式噪声下言语测听，也不产生常模分数。</div>');
+}
+function toggleSin(){let e=$('snExtra'),m=$('snTest').value.startsWith('M-QuickSIN');if(e)e.style.display=m?'none':'grid';sinCalc()}
+function sinCalc(){
+ let m=$('snTest').value.startsWith('M-QuickSIN'),w=Number($('snWords').value||0);
+ $('snLoss').value=m?Math.round((24.5-w)*10)/10:'';
+}
+function saveSin(){
+ let m=$('snTest').value.startsWith('M-QuickSIN'),w=Number($('snWords').value||0),total=m?30:Number($('snTotal').value||30);
+ if(w>total){toast('答对词数不能大于总词数');return}
+ state.sin.push({date:today(),cond:$('snCond').value,test:$('snTest').value,words:w,total,loss:m?Math.round((24.5-w)*10)/10:Number($('snSnr').value||0),pct:Math.round(w/total*100),note:$('snNote').value.trim()});
+ save();toast('已保存噪声下言语测试结果');render();
+}
+function dailyCard(){
+ let rows=state.daily.slice().reverse().slice(0,10);
+ return card('<h2>每日听觉努力与沟通场景记录</h2><p class=mini>自编日常记录：结合场景、听觉努力（0–10）与关键词/短句掌握情况，帮助发现训练迁移的困难点。</p>'+
+ (rows.length?'<table class=tb><thead><tr><th>日期</th><th>场景</th><th>听觉努力</th><th>关键词</th><th>沟通策略</th></tr></thead><tbody>'+
+  map(rows,r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.scene)+'</td><td>'+esc(r.effort)+' / 10</td><td>'+(r.keywords==null?'—':r.keywords+' / 4')+'</td><td>'+esc((r.strats||[]).join('、')||'—')+'</td></tr>').join('')+'</tbody></table>':'<p class=mini>暂无记录，可在「训练与记录」中完成一次练习后保存。</p>')+
+ btn('去记录一次',"go('train')",'primary'));
+}
+function report(){
+ let plan=buildPlan(),p=state.profile||{},ap=scoreAphab(),ss=scoreSsq(),io=scoreIoi(),u=state.audio.unaided,a=state.audio.aided;
+ let pr=pta4(u.R),pl=pta4(u.L),ar=pta4(a.R),al=pta4(a.L);
+ let before=state.sin.filter(x=>x.cond.includes('佩戴前')).at(-1),after=state.sin.filter(x=>x.cond.includes('佩戴后')).at(-1);
+ let detailed=state.detailedPlan?.weeks?.length?card('<p class=mini>以下内容根据进入前问卷、前后测听变化、生活目标和月度计划生成。</p>'+map(state.detailedPlan.weeks,(w,i)=>'<section><h3>第'+(i+1)+'周 · '+esc(w.focus||'阶段性听辨训练')+'</h3><p><b>训练音节：</b>'+esc((w.syllables||[]).join('、')||'—')+'</p><p><b>最小对立词：</b>'+esc((w.minimal_pairs||[]).join('；')||'—')+'</p><p><b>训练字词：</b>'+esc((w.words||[]).join('、')||'—')+'</p><p><b>生活短句：</b>'+esc((w.sentences||[]).join('；')||'—')+'</p><p><b>训练步骤：</b>'+esc((w.steps||w.exercises||[]).join('；')||'—')+'</p><p><b>达标与进阶：</b>'+esc(w.success||w.progression||'完成后根据正确率和舒适度逐步增加难度')+'</p></section>').join('')):'';
+ return '<div class=hero><span class=tag>复诊摘要</span><h1>带给听力师看的完整评估摘要</h1><p>汇总两次听力图、频段变化强度、标准化量表、噪声下言语与每日记录。</p><div class=actions>'+btn('打印报告','print()','primary')+'</div></div>'+
+ card('<h2>基本情况</h2><ul class=report-list>'+
+ '<li><span>称呼 / 年龄 / 性别</span><b>'+esc(p.name)+' · '+esc(p.age)+' 岁 · '+esc(p.sex)+'</b></li>'+
+ '<li><span>助听器</span><b>'+esc(p.device)+' · '+esc(p.ear)+(p.wearMonths?' · '+p.wearMonths+' 个月':'')+'</b></li>'+
+ '<li><span>检查日期 / 来源</span><b>'+esc(p.testDate||'未填写')+' · '+esc(p.source)+'</b></li>'+
+ '<li><span>问卷完成</span><b>'+esc(p.qDoneAt||'—')+'</b></li></ul>'+
+ '<h2 style="margin-top:18px">两次听力图与功能性变化</h2><div class=chart>'+chart(mainCurves())+'</div>'+chartLegend()+
+ '<ul class=report-list style="margin-top:12px">'+
+ '<li><span>佩戴前裸耳 PTA4</span><b>右 '+(pr==null?'—':pr+' dB HL（'+grade(pr)+'）')+' · 左 '+(pl==null?'—':pl+' dB HL（'+grade(pl)+'）')+'</b></li>'+
+ '<li><span>佩戴后助听听阈 PTA4</span><b>右 '+(ar==null?'—':ar+' dB HL（'+grade(ar)+'）')+' · 左 '+(al==null?'—':al+' dB HL（'+grade(al)+'）')+'</b></li>'+
+ '<li><span>重点变化频段</span><b>'+(plan.hasAided?(plan.high.map(r=>r.f>=1000?r.f/1000+'k':r.f).join(' / ')||'无 ≥25 dB 或大缺口频段'):'待录入助听听阈')+'</b></li>'+
+ (plan.unaided?'<li><span>裸耳复测安全监测</span><b>'+(plan.unaided.flag?'建议专业复评（单频最大 '+plan.unaided.max+' dB / PTA4 '+plan.unaided.dp+' dB）':'未见明显新变化')+'</b></li>':'')+'</ul>')+
+ card('<h2>COSI 目标</h2>'+(plan.goals.length?'<ul class=report-list>'+map(plan.goals,g=>'<li><span>'+esc(g.goal)+'</span><b>前 '+(g.before??'—')+' → 后 '+(g.after??'—')+' · 改善 '+(g.benefit??'—')+'</b></li>').join('')+'</ul>':'<p class=mini>未填写。</p>'))+
+ card('<h2>标准化量表</h2><ul class=report-list>'+
+ '<li><span>APHAB-Global 获益</span><b>'+(ap.global.benefit==null?'未填写':(ap.global.benefit>0?'+':'')+ap.global.benefit+' 个百分点（EC '+ap.EC.benefit+' / RV '+ap.RV.benefit+' / BN '+ap.BN.benefit+' / AV '+ap.AV.benefit+'）')+'</b></li>'+
+ '<li><span>SSQ12 总分（基线 → 随访）</span><b>'+(ss.all.base==null?'未填写':ss.all.base+' → '+(ss.all.follow??'待随访')+(ss.all.delta==null?'':'（'+ss.all.delta+'）'))+'</b></li>'+
+ '<li><span>IOI-HA</span><b>'+(io.sum==null?'未填写':io.sum+' / 35，均分 '+io.avg)+'</b></li>'+
+ '<li><span>噪声下言语（前 → 后）</span><b>'+(before||after?((before?before.loss+' dB':'未测')+' → '+(after?after.loss+' dB':'未测')):'未填写')+'</b></li>'+
+ '<li><span>每日记录</span><b>'+state.daily.length+' 条'+(state.daily.length?'，最近场景 '+esc(state.daily.at(-1).scene)+'、听觉努力 '+esc(state.daily.at(-1).effort)+'/10':'')+'</b></li></ul>')+
+ detailed+card(
+ '<div class=notice>本报告按「佩戴前裸耳 vs 佩戴后助听听阈」解释功能性变化，不把两次裸耳听力图之差当作助听器效果；也不作诊断或自动调机。</div>');
+}
+function profile(){
+ let p=state.profile||{};
+ return '<div class=hero><span class=tag>我的档案</span><h1>入组信息与听力资料</h1><p>资料仅保存在当前浏览器。修改问卷后，听力图变化强度与康复计划会自动更新。</p><div class=actions>'+
+ btn('修改问卷 / 补录听力图','qOpen(true)','primary')+btn('清空重填','qOpen(true,true)')+'</div></div>'+
+ card('<ul class=report-list>'+
+ [['称呼',p.name],['年龄 / 性别',(p.age||'')+' 岁 · '+(p.sex||'')],['助听器',p.device+' · '+p.ear+(p.wearMonths?' · '+p.wearMonths+' 个月':'')],
+  ['检查日期 / 来源',(p.testDate||'未填写')+' · '+p.source],['问卷完成日期',p.qDoneAt||'未完成']].map(([k,v])=>'<li><span>'+k+'</span><b>'+esc(v||'未填写')+'</b></li>').join('')+'</ul>'+
+ '<div class=notice>量表作答与每日记录不会因修改问卷而清空。</div>'+
+ '<div style="margin-top:12px">'+btn('清空本机全部数据','resetAll()')+'</div>');
+}
+function refs(){
+ return '<div class=hero><span class=tag>循证依据</span><h1>本系统采用的期刊文献与临床量表</h1><p>下列文献用于确定量表结构、计分方式、临界差与听力图对比的解释边界。</p></div>'+
+ card(map(REFS,(r,i)=>'<div class=ref><b>['+(i+1)+'] '+r[0]+'</b><div class=mini>'+r[1]+'</div></div>').join('')+
+ '<div class=notice>本页量表中文条目为便于患者理解的改编版，正式临床与研究评估请使用经授权与常模化的原版或正式中文版量表。</div>');
+}
+function resetAll(){if(!confirm('确定清空本机保存的问卷、量表、听力图与记录吗？此操作不可撤销。'))return;localStorage.removeItem('patient_rehab_v2');location.reload()}
+function modelPanel(){
+ let cfg=state.modelConfig||{}, result=state.modelPlan;
+ return card('<h2>AI 康复计划</h2><p class=mini>使用本机 Ollama 服务生成计划草案。仅发送去标识化的测听和问卷摘要，生成后请听力师审核。</p>'+ 
+ '<div class=grid><div class=field><label>本地服务地址</label><input id=modelUrl value="'+esc(cfg.url||'http://localhost:11434')+'"></div><div class=field><label>已安装的模型名称</label><input id=modelName value="'+esc(cfg.name||'qwen3:8b')+'"></div></div>'+ 
+ '<div class=actions>'+btn('生成计划草案','generateModelPlan()','primary')+'</div><p id=modelStatus role=status></p><div id=modelResult>'+(result?formatModelPlan(result):'')+'</div>');
+}
+async function generateModelPlan(){
+ let url=$('modelUrl').value.trim().replace(/\/$/,''),name=$('modelName').value.trim(),status=$('modelStatus');
+ try{
+  let parsed=new URL(url);if(!['localhost','127.0.0.1','[::1]'].includes(parsed.hostname)||!['http:','https:'].includes(parsed.protocol)||!name)throw Error('请填写本机服务地址和模型名称');
+  state.modelConfig={url,name};save();status.textContent='正在生成计划…';
+  let plan=buildPlan(),p=state.profile||{},input={unaided:state.audio.unaided,aided:state.audio.aided,quick:p.quick||{},goals:plan.goals.map(g=>g.goal),aphab:scoreAphab(),ssq:scoreSsq(),recent:state.daily.slice(-7).map(d=>({effort:d.effort,keywords:d.keywords}))};
+  let prompt='你是成人助听康复计划辅助助手。根据数据制定最多3项舒适音量下的渐进训练。纯音阈值不能直接推断言语识别能力。缺数据时说明限制。不得调机或承诺疗效。疼痛或突发听力下降建议及时就医。仅输出JSON对象，格式为 {"priorities":[{"title":"","reason":"","exercise":"","duration":"","review":""}],"safety_alerts":[]}。';
+  let response=await fetch(url+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:name,stream:false,format:'json',prompt:prompt+'\n患者资料：'+JSON.stringify(input)})});
+  if(!response.ok)throw Error('服务返回 '+response.status);
+  let data=await response.json(),out=JSON.parse(data.response);
+  if(!Array.isArray(out.priorities)||!out.priorities.length||out.priorities.length>3||out.priorities.some(t=>!t||typeof t.exercise!=='string')||!Array.isArray(out.safety_alerts))throw Error('计划格式不符合要求');
+  state.modelPlan=out;save();$('modelResult').innerHTML=formatModelPlan(out);status.textContent='草案已保存。';
+ }catch(e){status.textContent='生成失败，请检查本地 Ollama 服务、模型和浏览器跨域设置。'+e.message;}
+}
+function deepPanel(){
+ return card('<h2>DeepSeek 康复计划</h2><p class=mini>生成计划草案需要将测听数值和问卷摘要发送至 DeepSeek 云端。请确认患者已授权，草案需由听力师审核。</p><label class=q-consent><input type=checkbox id=cloudConsent><span>我已获得本次数据发送授权</span></label><div class=actions style="margin-top:10px">'+btn('生成计划草案','generateDeepPlan()','primary')+'</div><p id=deepStatus role=status></p><div id=deepResult>'+(state.modelPlan?formatModelPlan(state.modelPlan):'')+'</div>');
+}
+function speechBanana(){return '<img src="言语香蕉图.jpg" alt="言语香蕉图" style="display:block;width:100%;height:auto;max-height:520px;object-fit:contain;border-radius:10px">'}
+function planHome(){
+ let plan=buildPlan(), p=state.profile||{}, model=state.modelPlan;
+ return '<div class="grid" style="grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)">'+card('<h2>言语香蕉图</h2><p class=mini>帮助你了解日常说话的声音，主要分布在哪些位置。</p>'+speechBanana()+'<div class=banana-explain><b>这张图有什么用？</b><br>我们平时说话的声音，大多落在图中的“言语香蕉”区域。图里的不同位置代表不同的声音，有些声音比较低，有些声音比较高。<br><br><b>它和你的训练有什么关系？</b><br>结合你的听力检查结果，我们可以看到哪些声音可能比较难听清，再练习相应的音素、数字、姓名和生活短句。助听器会帮助你听到更多声音，训练则帮助大脑逐渐熟悉这些声音。<br><br><span class=mini>这张图只能帮助我们确定练习方向，不能代替正式的言语测听。</span></div><div class=banana-explain>当前训练重点 '+(plan.high.length?plan.high.map(r=>r.f>=1000?r.f/1000+' kHz':r.f+' Hz').join('、'):'等待录入佩戴后助听听阈')+'</div>')+card('<h2>本月训练计划</h2><div id=monthlyPlan>'+ (model?formatModelPlan(model):'<div class=notice>完成进入前问卷后，点击“生成月度计划”，DeepSeek 将分析患者数据并生成 4 周计划。</div>')+'</div>')+'</div><div class=card><h2>计划制定依据</h2><p class=mini>系统将患者的生活目标、问卷体验和前后测听结果结合起来，由易到难安排助听器适应与言语训练。以下研究用于支持计划的基本方向。</p><div class=reference-list><div class=ref><b>1. ASHA 成人听觉康复临床指南（2022）</b><p>建议以患者目标为中心，将助听器适应、沟通策略、听觉训练和定期复评结合起来。系统据此优先使用患者真实生活场景作为训练目标。</p><a href="https://pubs.asha.org/doi/10.1044/2022_AJA-21-00252" target="_blank">查看期刊指南</a></div><div class=ref><b>2. Stropahl、Besser、Launer（2020），Ear and Hearing</b><p>综述显示，听觉训练可能改善言语理解和部分听觉能力。训练内容应从可完成的材料开始，并逐步增加难度，同时关注训练是否迁移到日常交流。</p><a href="https://pubmed.ncbi.nlm.nih.gov/31613823/" target="_blank">查看文献摘要</a></div><div class=ref><b>3. Humes 等，家庭听觉训练随机对照研究</b><p>研究提示，训练过的材料可能改善得更明显，未训练材料的迁移并不一定发生。因此系统要求把练习从词语逐步带入患者自己的生活场景，并安排每周复评。</p><a href="https://pubmed.ncbi.nlm.nih.gov/30575602/" target="_blank">查看研究摘要</a></div></div><p class=mini>这些文献用于支持康复计划的设计原则。计划不能替代正式言语测听、真耳分析或听力师对助听器参数的调整。</p></div>';
+}
+async function generateDeepPlan(){
+ let status=$('deepStatus');
+ if(!requireModelApi())return;
+ if(!$('cloudConsent').checked){status.textContent='请先确认数据发送授权。';return;}
+ try{
+  state.planGenerating=true;status.textContent='正在更新方案…';
+  let plan=buildPlan(),q=state.profile?.quick||{};
+  let input={unaided:state.audio.unaided,aided:state.audio.aided,quick:Object.fromEntries(Object.entries(q).filter(([k])=>['noise','space','effort','main','repeat','benefit','focus','strategy'].includes(k))),aphab:scoreAphab(),ssq:scoreSsq(),ioi:scoreIoi(),goals:plan.goals.map(g=>g.goal),recent:state.daily.slice(-7).map(d=>({effort:d.effort,keywords:d.keywords}))};
+  let r=await fetch(API_BASE+'/api/deepseek',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
+  let out=await r.json();if(!r.ok)throw Error(out.error||'服务不可用');
+  state.modelPlan=out;state.planGenerating=false;save();$('monthlyPlan').innerHTML=formatModelPlan(out);status.textContent='方案已更新。';
+ }catch(e){state.planGenerating=false;status.textContent='更新失败。请通过本机服务打开页面并检查配置。'+e.message;}
+}
+async function generateDetailedPlan(){
+ let status=$('deepStatus');if(!state.modelPlan){status.textContent='请先生成月度计划。';return}if(!$('cloudConsent').checked){status.textContent='请先确认数据发送授权。';return}
+ if(!requireModelApi())return;
+ try{state.detailGenerating=true;status.innerHTML='<span class="loading-dot"></span> 正在生成详细训练方案，请稍候…';let plan=buildPlan(),payload={detail:true,monthly_plan:state.modelPlan.monthly_plan,monthly_summary:state.modelPlan.summary||'',system_plan:{band_focus:plan.bandPlans.map(b=>({name:b.name,tier:b.tier,gain:b.gain,gap:b.gap,focus:b.focus,phonemes:b.phoneme?.sounds||'',words:b.phoneme?.words||''})),priority_training:plan.training,extra_guidance:plan.extra,goals:plan.goals.map(g=>g.goal)},unaided:state.audio.unaided,aided:state.audio.aided,goals:plan.goals.map(g=>g.goal),quick:state.profile?.quick||{},aphab:scoreAphab(),ssq:scoreSsq()};let r=await fetch(API_BASE+'/api/deepseek',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),out=await r.json();if(!r.ok)throw Error(out.error||'服务不可用');state.detailedPlan=out;state.detailGenerating=false;save();status.textContent='详细训练方案已生成，训练页面已更新。'}catch(e){state.detailGenerating=false;status.textContent='详细方案生成失败。'+e.message}
+}
+function openDetailedPlan(){if(state.detailedPlan?.weeks?.length){go('train')}else{generateDetailedPlan()}}
+function render(){nav();let pages={home:planHome,compare,scales,train,report};$('app').innerHTML=(pages[state.page]||planHome)();
+ if(state.page==='home')$('monthlyPlan').insertAdjacentHTML('beforebegin','<div class=banana-explain><p class=mini>生成时将测听、问卷和沟通目标发送至 DeepSeek 云端。请勿在目标中填写身份信息。</p>'+(state.profileUpdatedAt?'<p class="update-status">✓ 个人记录已更新 · '+esc(state.profileUpdatedAt)+'</p>':'')+'<label class=q-consent><input type=checkbox id=cloudConsent><span>已获得本次数据发送授权</span></label><div class=actions style="margin:12px 0">'+btn(state.planGenerating?'正在更新方案…':'更新月度计划','generateDeepPlan()','primary')+btn('查看详细方案','openDetailedPlan()')+'</div><p id=deepStatus role=status></p></div>');
+}
+function displayWeek(value,index){let s=String(value??'').trim();return /^第?\d+周?$/.test(s)?'第'+(s.match(/\d+/)||[index+1])[0]+'周':(s||'第'+(index+1)+'周')}
+function formatModelPlan(p){
+ return '<div class=month-goals>'+map(p.monthly_plan||[],(t,i)=>'<section class=goal-week><span class=week-no>'+(i+1)+'</span><div><strong>'+displayWeek(t.week,i)+'</strong><p>'+esc(t.goal)+'</p></div></section>').join('')+'</div>';
+}
+function downloadTrainingReport(){
+ let p=state.modelPlan;if(!p||!Array.isArray(p.monthly_plan)){toast('请先生成月度计划');return}
+ let rows=p.monthly_plan.map((t,i)=>'<section><h2>'+displayWeek(t.week,i)+'</h2><p><b>训练目标</b> '+esc(t.goal)+'</p><p><b>重点声音与生活词句</b> '+esc(t.phonemes)+'</p><h3>训练内容</h3><ul>'+map(t.exercises||[],x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p><b>建议时长</b> '+esc(t.duration)+'</p><p><b>复评方式</b> '+esc(t.review)+'</p></section>').join('');
+ let detail=state.detailedPlan?.weeks?.length?'<h1>详细训练方案</h1>'+map(state.detailedPlan.weeks,w=>'<section><h2>'+esc(w.week)+'</h2><p><b>训练重点</b> '+esc(w.focus)+'</p><p><b>音节</b> '+esc(w.syllables.join('、'))+'</p><p><b>最小对立词</b> '+esc(w.minimal_pairs.join('、'))+'</p><p><b>词语</b> '+esc(w.words.join('、'))+'</p><p><b>短句</b> '+esc(w.sentences.join('；'))+'</p><h3>训练步骤</h3><ol>'+map(w.steps,x=>'<li>'+esc(x)+'</li>').join('')+'</ol><p><b>时长</b> '+esc(w.duration)+'　<b>达标</b> '+esc(w.success)+'　<b>进阶</b> '+esc(w.progression)+'</p></section>').join(''):'<p class=note>尚未生成详细训练方案。</p>';
+ let html='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>言语康复月度训练报告</title><style>body{font-family:Microsoft YaHei,sans-serif;color:#17243b;max-width:850px;margin:40px auto;line-height:1.8}h1{color:#3158c9;border-bottom:2px solid #dfe6f0;padding-bottom:12px}h2{background:#f1f5ff;padding:10px 14px;border-left:4px solid #3158c9}section{border-bottom:1px solid #dfe6f0;padding:8px 0 18px}li{margin:7px 0}.note{background:#fff7e6;padding:12px;border-radius:8px}</style><h1>言语康复月度训练报告</h1><p>本报告根据患者进入前问卷、前后测听变化和生活沟通目标生成，需由听力师审核。</p>'+ (p.summary?'<p><b>计划摘要</b> '+esc(p.summary)+'</p>':'')+rows+detail+(p.safety_alerts?.length?'<div class=note><b>注意事项</b><ul>'+map(p.safety_alerts,x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')+'</html>';
+ let w=window.open('','_blank');if(!w){toast('浏览器阻止了报告窗口，请允许弹出窗口');return}w.document.write(html.replace('</html>','<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script><script>window.onload=function(){html2pdf().set({margin:10,filename:"言语康复月度训练报告.pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(document.body).save()}<\/script></html>'));w.document.close();
+}
+function checkPlanTask(i,j,v){state.planChecks=state.planChecks||{};state.planChecks[i+'-'+j]=v;save()}
+load();render();if(!state.profile||!state.profile.qDone)qOpen(false);
+</script>
+</body>
+</html>
