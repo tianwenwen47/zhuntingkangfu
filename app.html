@@ -154,6 +154,25 @@ footer{background:#fff;color:#7b8798}
 .scale-options button:focus-visible{outline:2px solid #193d92;outline-offset:2px}
 .scale-options .scale-clear{flex:0 0 auto;background:#fff;color:#65748b;font-weight:400;padding:4px 7px;font-size:12px}
 @media(max-width:800px){.q-item:has(.scale-options){grid-template-columns:1fr;gap:8px}.scale-options button{min-height:38px}}
+
+/* Question text above the response scale */
+.q-item:has(.scale-options){
+ grid-template-columns:minmax(0,1fr);
+ align-items:start;
+ gap:10px;
+ padding:16px 0;
+}
+.q-item:has(.scale-options)>div:first-child{grid-column:1;line-height:1.65}
+.q-item .scale-options{
+ grid-column:1;
+ width:min(100%,560px);
+ gap:5px;
+}
+.q-item .scale-options button{min-height:36px}
+@media(max-width:600px){
+ .q-item:has(.scale-options){padding:14px 0;gap:8px}
+ .q-item .scale-options button{min-height:38px;flex-basis:30px}
+}
 </style>
 </head>
 <body>
@@ -754,11 +773,22 @@ function ssq12Card(ss){
 function setSsq(i,c,v){state.ssq12[c][i]=v===''?null:Number(v);save();renderScaleUpdate()}
 function ioihaCard(io){
  return card('<h2>IOI-HA · 助听器使用结果</h2><p class=mini>Cox & Alexander (2002, <i>Int J Audiol</i>)；中文版 Liu et al. (2011)。前 7 个结局条目各按 1–5 计分，总分 7–35；第 8 题用于选择常模分组，不计入总分。</p>'+
- '<div class=info>当前总分：'+(io.sum==null?'待填写':io.sum+' / 35（均分 '+io.avg+'）')+'。IOI-HA 常分为内省维度（题 1、2、4、7）与社会互动维度（题 3、5、6）解读；均分 ≥4 通常提示结果较好，具体应结合个人期望。</div>'+
+ '<div class=info id=ioiScoreSummary>当前总分：'+(io.sum==null?'待填写':io.sum+' / 35（均分 '+io.avg+'）')+'。IOI-HA 常分为内省维度（题 1、2、4、7）与社会互动维度（题 3、5、6）解读；均分 ≥4 通常提示结果较好，具体应结合个人期望。</div>'+
  map(IOI,([q,optsList],i)=>'<div class=field><label>'+(i+1)+'. '+q+'</label><div class=chips>'+
- map(optsList,(o,j)=>'<button type=button class="chip'+(state.ioiHa[i]===(j+1)?' sel':'')+'" onclick="setIoi('+i+','+(j+1)+')">'+(j+1)+' · '+o+'</button>').join('')+'</div></div>').join(''));
+ map(optsList,(o,j)=>'<button type=button class="chip'+(state.ioiHa[i]===(j+1)?' sel':'')+'" onclick="setIoi('+i+','+(j+1)+',this)">'+(j+1)+' · '+o+'</button>').join('')+'</div></div>').join(''));
 }
-function setIoi(i,v){state.ioiHa[i]=v;save();renderScaleUpdate()}
+function setIoi(i,v,button){
+ state.ioiHa[i]=v;
+ save();
+ if(button)qIoiSelection(button);
+ const summary=document.getElementById('ioiScoreSummary');
+ if(summary){
+   const template=document.createElement('template');
+   template.innerHTML=ioihaCard(scoreIoi());
+   const updated=template.content.querySelector('#ioiScoreSummary');
+   if(updated)summary.innerHTML=updated.innerHTML;
+ }
+}
 function sinCard(){
  let rows=state.sin.slice().reverse();
  return card('<h2>噪声下句子 / 关键词测试</h2><p class=mini>Killion et al. (2004, <i>JASA</i>) QuickSIN；Nilsson et al. (1994, <i>JASA</i>) HINT；普通话版 M-QuickSIN：陈艾婷等 (2010)、周蕊等 (2014, <i>临床耳鼻咽喉头颈外科杂志</i>)，计分公式 <b>SNR loss = 24.5 − 答对关键词数</b>（6 句 × 5 词 = 30 词）。</p>'+
