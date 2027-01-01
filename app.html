@@ -173,7 +173,7 @@ footer{background:#fff;color:#7b8798}
  .q-item:has(.scale-options){padding:14px 0;gap:8px}
  .q-item .scale-options button{min-height:38px;flex-basis:30px}
 }
-.dw-card{border:1px solid #dce5f3;border-radius:16px;background:#fff;margin:18px 0;padding:18px;box-shadow:0 4px 14px #233f7010;overflow-wrap:anywhere}.dw-head{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid #e2e9f4;padding-bottom:12px;margin-bottom:14px}.dw-badge{flex:none;background:#3158c9;color:white;border-radius:20px;padding:4px 12px;font-weight:700;font-size:13px}.dw-head h3{margin:0;line-height:1.55;color:#203b77;font-size:17px}.dw-materials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dw-material{background:#f5f8ff;border:1px solid #e3ebf7;border-radius:10px;padding:12px}.dw-card h4{margin:0 0 8px;font-size:14px;color:#29467d}.dw-chips{display:flex;flex-wrap:wrap;gap:5px}.dw-chips span{background:white;border:1px solid #dbe5f4;border-radius:7px;padding:3px 8px;font-size:13px;color:#405371}.dw-steps{margin-top:16px}.dw-steps ol{padding-left:24px;margin:0}.dw-steps li{padding:4px 0;color:#405371;line-height:1.7}.dw-review{background:#eef8f5;border:1px solid #cfe9df;border-radius:10px;padding:12px;margin-top:14px;color:#305d51}.dw-review h4{color:#216b55}.dw-review p,.dw-duration{margin:5px 0;font-size:14px}@media(max-width:640px){.dw-materials{grid-template-columns:1fr}.dw-card{padding:12px}.dw-head{flex-direction:column;gap:6px}}@media print{.dw-card{box-shadow:none}.dw-head,.dw-material,.dw-review{break-inside:avoid}}</style>
+.dw-card{border:1px solid #dce5f3;border-radius:16px;background:#fff;margin:18px 0;padding:18px;box-shadow:0 4px 14px #233f7010;overflow-wrap:anywhere}.dw-head{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid #e2e9f4;padding-bottom:12px;margin-bottom:14px}.dw-badge{flex:none;background:#3158c9;color:white;border-radius:20px;padding:4px 12px;font-weight:700;font-size:13px}.dw-head h3{margin:0;line-height:1.55;color:#203b77;font-size:17px}.dw-materials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dw-material{background:#f5f8ff;border:1px solid #e3ebf7;border-radius:10px;padding:12px}.dw-card h4{margin:0 0 8px;font-size:14px;color:#29467d}.dw-chips{display:flex;flex-wrap:wrap;gap:5px}.dw-chips span{background:white;border:1px solid #dbe5f4;border-radius:7px;padding:3px 8px;font-size:13px;color:#405371}.dw-steps{margin-top:16px}.dw-steps ol{padding-left:24px;margin:0}.dw-steps li{padding:4px 0;color:#405371;line-height:1.7}.dw-review{background:#eef8f5;border:1px solid #cfe9df;border-radius:10px;padding:12px;margin-top:14px;color:#305d51}.dw-review h4{color:#216b55}.dw-review p,.dw-duration{margin:5px 0;font-size:14px}@media(max-width:640px){.dw-materials{grid-template-columns:1fr}.dw-card{padding:12px}.dw-head{flex-direction:column;gap:6px}}@media print{.dw-card{box-shadow:none}.dw-head,.dw-material,.dw-review{break-inside:avoid}}.paired-scale{display:flex;gap:10px;flex-wrap:wrap}.paired-scale label{display:grid;gap:3px;min-width:110px;font-size:12px;color:#65748b}.paired-scale select{width:100%;min-width:110px}@media(max-width:600px){.paired-scale{grid-column:1/-1}.paired-scale label{flex:1}}.stage-controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}.stage-controls button{border:1px solid #d5dff0;background:#fff;color:#29467d;border-radius:10px;padding:10px 16px;cursor:pointer}.stage-controls button.active{background:#3158c9;color:white}.stage-comparisons{display:grid;gap:8px}.stage-comparison{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:8px;align-items:center;background:#f5f8ff;border:1px solid #dce5f4;border-radius:10px;padding:10px}.stage-comparison div{display:grid;font-size:13px}.stage-comparison span{color:#65748b}.stage-comparison b{color:#29467d}@media(max-width:600px){.stage-comparison{grid-template-columns:repeat(3,1fr)}.stage-comparison>strong{grid-column:1/-1}}.saved-answer{display:inline-block;background:#f1f5fb;color:#526681;border-radius:8px;padding:6px 10px}.follow-answer{display:grid;gap:5px}.follow-answer small{color:#65748b}.scale-records{border:1px solid #dce5f3;border-radius:12px;padding:12px;margin-top:14px}.scale-records summary{cursor:pointer;font-weight:700;color:#29467d}</style>
 </head>
 <body>
 <header><div class="wrap head"><button class="entry-back" onclick="window.location.href='./index.html'">← 返回入口</button><div class="brand">听见生活 <span>· 助听前后言语康复</span></div><nav id="nav"></nav></div></header>
@@ -297,7 +297,7 @@ const state={page:'home',sTab:'cosi',profile:null,
  sin:[],daily:[],scene:'家庭交流',effort:null,qDone:false,qDoneAt:'',profileUpdatedAt:'',planGenerating:false};
 function save(){try{localStorage.setItem('patient_rehab_v2',JSON.stringify(state))}catch(e){toast('本地存储空间不足，图片可能未保存')}}
 function load(){try{let x=JSON.parse(localStorage.getItem('patient_rehab_v2'));if(x)Object.assign(state,x)}catch{}}
-function go(p){if(p==='scales'&&state.profile&&state.profile.mode==='简洁版')p='home';state.page=p;render();scrollTo(0,0)}
+function go(p){state.page=p;render();scrollTo(0,0)}
 
 /* ===== 核心计算：两次听力图 → 频段变化强度 → 言语康复计划 ===== */
 function gainAt(i,ear){
@@ -447,7 +447,7 @@ function freshQ(blank=false){
    wearMonths:p.wearMonths||'',wearHours:p.wearHours||'',testDate:p.testDate||'',source:p.source||'暂时没有资料'},
   hasUnaided:[...unaided.R,...unaided.L].some(v=>v!=null),hasAided:[...aided.R,...aided.L].some(v=>v!=null),
   hasRecheck:!!a.recheck,unaided,aided,recheck:a.recheck?clone(a.recheck):emptyAudio(),
-  cosi:blank?['','',''].map(()=>''):state.cosi.map(g=>g.goal||''),quick:{noise:'',space:'',effort:''},
+  cosi:blank?['','',''].map(()=>''):state.cosi.map(g=>g.goal||''),quick:{noise:'',space:'',effort:'',...(!blank?(p.quick||{}):{})},
   aphab:blank?Array(24).fill(''):((state.aphab&&state.aphab.unaided)||Array(24).fill(null)).map(v=>v==null?'':v),
   ssq12:blank?Array(12).fill(''):((state.ssq12&&state.ssq12.base)||Array(12).fill(null)).map(v=>v==null?'':v),
   ioiHa:blank?Array(8).fill(''):((state.ioiHa)||Array(8).fill(null)).map(v=>v==null?'':v),consent:false};
@@ -509,7 +509,7 @@ function qStep2(){
 }
 function qStep3(){
  let p=Q.profile,brief=p.mode!=='详尽版';
- let h='<section class=card><h2>'+(brief?'简洁版：建立初步康复计划':'详尽版：建立完整康复基线')+'</h2><p class=mini>'+(brief?'只填写会直接影响训练安排的核心信息：目标场景、噪声困难、空间听觉和听觉努力。':'将基本信息、患者目标及平台内的 APHAB、SSQ12、IOI-HA 问卷一次完成，形成进入前的完整基线。')+'</p>'+ 
+ let h='<section class=card><h2>'+(brief?'简洁版：建立初步康复计划':'详尽版：建立完整康复基线')+'</h2><p class=mini>'+(brief?'只填写会直接影响训练安排的核心信息：目标场景、噪声困难、空间听觉和听觉努力。':'填写基本信息、沟通目标及 APHAB、SSQ12 基线。IOI-HA 在佩戴后随访时填写。')+'</p>'+ 
  '<div class=info><b>填写顺序：</b>先完成佩戴前基线；佩戴并训练一段时间后，再单独填写佩戴后随访。</div>'+
  '<h3 style="margin-top:16px">1. 最想改善的生活场景</h3>'+
  map(Q.cosi,(g,i)=>qField('目标 '+(i+1)+'（选填）','<input type=text value="'+esc(g)+'" placeholder="例如：在餐厅能听清家人说话" oninput="Q.cosi['+i+']=this.value">')).join('')+
@@ -519,7 +519,7 @@ function qStep3(){
  '</div><div class=field><label>听觉努力（0–10）</label><input type=range min=0 max=10 value="'+(Q.quick.effort||5)+'" oninput="Q.quick.effort=this.value"></div>':'')+
  '</section>';
  if(!brief){
-  h=h.replace('</section>','<details class=q-fold open><summary>3. APHAB：日常听觉困难（24题）</summary><p class=mini>A 从不，B 很少，C 偶尔，D 一半，E 通常，F 几乎总是，G 总是。</p>'+map(APHAB,([s,rev,txt],i)=>'<div class=q-item><div><span class=num>'+(i+1)+'</span> ['+s+(rev?' · 反向':'')+'] '+txt+'</div><select onchange="Q.aphab['+i+']=this.value"><option value="">请选择</option>'+map(['A 从不','B 很少','C 偶尔','D 一半','E 通常','F 几乎总是','G 总是'],(o,j)=>'<option value="'+j+'"'+(String(Q.aphab[i])===String(j)?' selected':'')+'>'+o+'</option>').join('')+'</select></div>').join('')+'</details><details class=q-fold><summary>4. SSQ12：言语、空间与声音质量（12题）</summary><p class=mini>0 分表示完全不能，10 分表示完全能够。</p>'+map(SSQ12,([k,txt],i)=>'<div class=q-item><div><span class=num>'+(i+1)+'</span> ['+k+'] '+txt+'</div><select onchange="Q.ssq12['+i+']=this.value"><option value="">请选择 0–10</option>'+map(Array.from({length:11},(_,j)=>j),j=>'<option value="'+j+'"'+(String(Q.ssq12[i])===String(j)?' selected':'')+'>'+j+'</option>').join('')+'</select></div>').join('')+'</details><details class=q-fold><summary>5. IOI-HA：助听器使用结果（8题）</summary>'+map(IOI,([q,os],i)=>'<div class=field><label>'+(i+1)+'. '+q+'</label><div class=chips>'+map(os,(o,j)=>'<button type="button" class="chip'+(String(Q.ioiHa[i])===String(j+1)?' sel':'')+'" onclick="Q.ioiHa['+i+']='+ (j+1) +';qIoiSelection(this)">'+(j+1)+' · '+o+'</button>').join('')+'</div></div>').join('')+'</details></section>');
+  h=h.replace('</section>','<details class=q-fold open><summary>3. APHAB：日常听觉困难（24题）</summary><p class=mini>A 从不，B 很少，C 偶尔，D 一半，E 通常，F 几乎总是，G 总是。</p>'+map(APHAB,([s,rev,txt],i)=>'<div class=q-item><div><span class=num>'+(i+1)+'</span> ['+s+(rev?' · 反向':'')+'] '+txt+'</div><select onchange="Q.aphab['+i+']=this.value"><option value="">请选择</option>'+map(['A 从不','B 很少','C 偶尔','D 一半','E 通常','F 几乎总是','G 总是'],(o,j)=>'<option value="'+j+'"'+(String(Q.aphab[i])===String(j)?' selected':'')+'>'+o+'</option>').join('')+'</select></div>').join('')+'</details><details class=q-fold><summary>4. SSQ12：言语、空间与声音质量（12题）</summary><p class=mini>0 分表示完全不能，10 分表示完全能够。</p>'+map(SSQ12,([k,txt],i)=>'<div class=q-item><div><span class=num>'+(i+1)+'</span> ['+k+'] '+txt+'</div><select onchange="Q.ssq12['+i+']=this.value"><option value="">请选择 0–10</option>'+map(Array.from({length:11},(_,j)=>j),j=>'<option value="'+j+'"'+(String(Q.ssq12[i])===String(j)?' selected':'')+'>'+j+'</option>').join('')+'</select></div>').join('')+'</details></section>');
  }
  if(brief){
   h=h.replace('</section>','<details class=q-fold open><summary>3. 5分钟核心问卷（补充）</summary>'+qField('最明显的困难','<select onchange="Q.quick.main=this.value">'+opts(['听不到','听到但听不清','容易混淆相近音','听觉疲劳','声音太大或刺耳'],Q.quick.main)+'</select>')+qField('是否需要对方重复或放慢？','<select onchange="Q.quick.repeat=this.value">'+opts(['几乎不需要','偶尔','经常','几乎每次'],Q.quick.repeat)+'</select>')+qField('最常用的沟通策略（可多选后口头补充）','<input type=text placeholder="例如：看口型、请重复、移到安静处" oninput="Q.quick.strategy=this.value">')+qField('佩戴助听器后最明显的变化','<select onchange="Q.quick.benefit=this.value">'+opts(['安静中更清楚','噪声中有帮助','仍需猜测或看口型','更容易疲劳','声音刺耳','尚未使用'],Q.quick.benefit)+'</select>')+qField('当前最需要改善的方向','<select onchange="Q.quick.focus=this.value">'+opts(['基础听清','噪声中听语','区分辅音/关键词','声音舒适度','声源定位','减少疲劳'],Q.quick.focus)+'</select>')+'<p class=mini>以上内容与前面的目标场景、困难环境、空间听觉和听觉努力共同构成简易版问卷。</p></details></section>');
@@ -600,16 +600,16 @@ function qSubmit(){
   state.ssq12=state.ssq12||{base:Array(12).fill(null),follow:Array(12).fill(null)};
   state.aphab.unaided=Q.aphab.map(v=>v===''?null:Number(v));
   state.ssq12.base=Q.ssq12.map(v=>v===''?null:Number(v));
-  state.ioiHa=Q.ioiHa.map(v=>v===''?null:Number(v));
+  /* IOI-HA 在佩戴后随访填写，保留既有记录。 */
  }
- state.modelPlan=null;state.detailedPlan=null;state.choiceIndex=0;state.detailGenerating=false;state.profileUpdatedAt=new Date().toLocaleString('zh-CN');state.planGenerating=false;
- save();qClose();toast(qEditing?'个人信息已更新，请重新生成康复计划':'问卷已完成，欢迎使用「'+state.profile.name+'」的康复计划');
+ if(!qEditing){state.modelPlan=null;state.detailedPlan=null;state.choiceIndex=0;state.detailGenerating=false;}state.profileUpdatedAt=new Date().toLocaleString('zh-CN');state.planGenerating=false;
+ save();qClose();toast(qEditing?'个人信息已更新，原训练计划已保留':'问卷已完成，欢迎使用「'+state.profile.name+'」的康复计划');
 }
 
 /* ===== 导航与页面 ===== */
 function nav(){
- let n=[['home','首页'],['compare','听力与计划'],['scales','评估量表'],['train','训练与记录'],['report','报告']];
- if(state.profile&&state.profile.mode==='简洁版')n=n.filter(x=>x[0]!=='scales');
+ let n=[['home','首页'],['compare','听力与计划'],['scales','随访评估'],['train','训练与记录'],['report','报告']];
+ 
  $('nav').innerHTML=map(n,([p,t])=>btn(t,"go('"+p+"')",state.page===p?'active':'')).join('');
 }
 function trainingCards(plan){
@@ -729,46 +729,63 @@ function scales(){
  if(tab==='daily')h+=dailyCard();
  return h;
 }
-function cosiCard(){let g=state.cosi;
- return card('<h2>COSI · 以患者为中心沟通目标</h2><p class=mini>先写下想改善的生活场景；只有填写了目标，才需要进行后续评分。</p>'+
- map(g,(x,i)=>'<div class=gap><div class=field><label>目标 '+(i+1)+'（选填）</label><input type=text value="'+esc(x.goal)+'" placeholder="例如：在餐厅听清家人说话" oninput="setCosi('+i+',\'goal\',this.value)"></div>'+
- (x.goal.trim()?'' : '<div class="empty-score">填写目标后，再评估这个场景的困难程度和改善情况</div>')+
- '<div class=grid3>'+
- '<div class=field><label>佩戴前困难程度（1–5）</label><div class=scale>'+map([1,2,3,4,5],v=>btn(v,"setCosi("+i+",'before',"+v+")",x.before===v?'sel':'')).join('')+'</div></div>'+
+function cosiCard(){
+ const goals=state.cosi.filter(x=>x.goal?.trim());
+ return card('<h2>COSI · 沟通目标随访</h2><p class=mini>沿用进入前问卷中的生活目标。随访时记录当前能力和改善幅度。</p>'+
+ (goals.length?goals.map(x=>{const i=state.cosi.indexOf(x);return '<div class=gap><strong>'+esc(x.goal)+'</strong><p class=mini>佩戴前记录　'+(x.before==null?'未记录':esc(x.before)+' / 5')+'</p><div class=grid>'+
  '<div class=field><label>佩戴后最终能力（1–5）</label><div class=scale>'+map([1,2,3,4,5],v=>btn(v,"setCosi("+i+",'after',"+v+")",x.after===v?'sel':'')).join('')+'</div></div>'+
- '<div class=field><label>改善幅度（1–5）</label><div class=scale>'+map([1,2,3,4,5],v=>btn(v,"setCosi("+i+",'benefit',"+v+")",x.benefit===v?'sel':'')).join('')+'</div></div>'+
- '</div></div>').join('')+
- '<div class=info>当「佩戴后最终能力」与「改善幅度」均 ≥4 分，可视为该目标达成较好；若某目标改善 ≤2 分，建议将其列为复诊与训练重点。</div>');
+ '<div class=field><label>改善幅度（1–5）</label><div class=scale>'+map([1,2,3,4,5],v=>btn(v,"setCosi("+i+",'benefit',"+v+")",x.benefit===v?'sel':'')).join('')+'</div></div></div></div>'}).join(''):'<div class=notice>进入前问卷尚未记录沟通目标。</div>')+
+ '<div class=actions>'+btn('编辑进入前问卷','qOpen(true)')+'</div>');
 }
-function setCosi(i,k,v){state.cosi[i][k]=v;save();render()}
-function aphabCard(ap){
- let labels={EC:'交流轻松度 EC',RV:'混响环境 RV',BN:'背景噪声 BN',AV:'声音厌恶度 AV'};
- let mode=state.scaleMode==='follow'?'a':'u',arr=mode==='u'?state.aphab.unaided:state.aphab.aided;
- return card('<h2>APHAB · 分阶段填写助听获益</h2><p class=mini>同一题一次只填写一个时间点。请先完成佩戴前基线，经过佩戴和训练后，再填写佩戴后随访；两次结果独立保存。</p>'+
- '<div class="mode-switch">'+btn('① 佩戴前 / 基线',"state.scaleMode='base';render()",mode==='u'?'active':'')+btn('② 佩戴后 / 随访',"state.scaleMode='follow';render()",mode==='a'?'active':'')+'</div>'+
- '<div class="mode-note">'+(mode==='u'?'当前填写：未佩戴时的真实体验。':'当前填写：佩戴一段时间后的真实体验。')+'</div>'+
- '<p class=mini>Cox & Alexander (1995)；A–G 对应发生频率。系统将在两个阶段完成后计算获益。</p>'+
- '<div class=info>结果解读：Cox & Alexander 报告单一分量表 95% 临界差约 26%、获益分约 33%；APHAB-Global（EC/RV/BN 均值）临界差约 17–18%，但获益分依赖未助听基线，应结合基线水平判断（Humes et al., 2025）。AV 获益为负较常见，提示放大后环境声不适，应向听力师反馈。</div>'+
- '<div class=grid3>'+map(['EC','RV','BN','AV'],k=>'<div class=gap><strong>'+labels[k]+'</strong><small>未佩戴 '+(ap[k].u==null?'—':ap[k].u+'%')+' · 佩戴 '+(ap[k].a==null?'—':ap[k].a+'%')+'</small><b>获益 '+(ap[k].benefit==null?'—':(ap[k].benefit>0?'+':'')+ap[k].benefit+' 个百分点')+'</b></div>').join('')+
- '<div class=gap style="border-left-color:var(--blue)"><strong>APHAB-Global</strong><small>未佩戴 '+(ap.global.u==null?'—':ap.global.u+'%')+' · 佩戴 '+(ap.global.a==null?'—':ap.global.a+'%')+'</small><b>获益 '+(ap.global.benefit==null?'—':(ap.global.benefit>0?'+':'')+ap.global.benefit+' 个百分点')+'</b></div></div>'+
- '<h3 style="margin-top:18px">逐题填写（中文改编，正式评估请以授权原版量表为准）</h3>'+
- map(APHAB,([s,rev,txt],i)=>'<div class=q-item><div><span class=num>'+(i+1)+'</span> ['+s+(rev?' · 反向':'')+'] '+txt+'</div>'+
- '<select onchange="setAphab('+i+',\''+mode+'\',this.value)"><option value="">请选择频率…</option>'+map(['A 从不','B 很少','C 偶尔','D 一半','E 通常','F 几乎总是','G 总是'],(o,j)=>'<option value="'+j+'"'+(arr[i]===j?' selected':'')+'>'+o+'</option>').join('')+'</select></div>').join('')+
- '<p class=mini style="margin-top:10px">提示：通常佩戴 4–8 周后填写「佩戴」栏；未佩戴栏可在验配前作为基线填写。</p>');
+function setCosi(i,k,v){state.cosi[i][k]=v;save();renderScaleUpdate()}
+function pairedScaleFields(i,options,base,follow,setter,modes,labels){
+ return '<div class="paired-scale">'+[base,follow].map((arr,k)=>'<label><span>'+labels[k]+'</span><select onchange="'+setter+'('+i+',\''+modes[k]+'\',this.value)"><option value="">请选择</option>'+options.map((o,j)=>'<option value="'+j+'"'+(arr[i]===j?' selected':'')+'>'+o+'</option>').join('')+'</select></label>').join('')+'</div>';
+}
+function stageControl(key,follow){
+ return '<div class="stage-controls" role="group" aria-label="评估阶段"><button type="button" class="'+(!follow?'active':'')+'" onclick="chooseScaleStage(\''+key+'\',false)">① 佩戴前 / 基线</button><button type="button" class="'+(follow?'active':'')+'" onclick="chooseScaleStage(\''+key+'\',true)">② 佩戴后 / 随访</button></div><p class="mode-note">'+(follow?'当前为佩戴后随访：请根据佩戴助听器后的实际体验作答。':'当前为佩戴前基线：请回忆未佩戴助听器时的实际体验。')+'</p>';
+}
+function chooseScaleStage(key,follow){state.stageModes=state.stageModes||{};state.stageModes[key]=follow;save();renderScaleUpdate()}
+function isFollowStage(key){
+ if(typeof state.stageModes?.[key]==='boolean')return state.stageModes[key];
+ const base=key==='aphab'?state.aphab?.unaided:state.ssq12?.base;
+ return Array.isArray(base)&&base.length>0&&base.every(v=>v!=null);
+}
+function scaleComparison(title,base,follow,delta,unit){
+ const scoreUnit=unit===' 分'?' 分':'%';
+ const changeUnit=unit===' 分'?' 分':' 个百分点';
+ const fmt=v=>v==null?'待填写':esc(v)+scoreUnit;
+ return '<div class="stage-comparison"><strong>'+esc(title)+'</strong><div><span>佩戴前</span><b>'+fmt(base)+'</b></div><div><span>佩戴后</span><b>'+fmt(follow)+'</b></div><div><span>变化</span><b>'+(delta==null?'待两阶段完成':(delta>0?'+':'')+esc(delta)+changeUnit)+'</b></div></div>';
+}
+function stageSelect(i,options,arr,setter,mode){
+ return '<select aria-label="第'+(i+1)+'题'+(mode==='u'||mode==='base'?'佩戴前':'佩戴后')+'" onchange="'+setter+'('+i+',\''+mode+'\',this.value)"><option value="">请选择</option>'+options.map((o,j)=>'<option value="'+j+'"'+(arr[i]===j?' selected':'')+'>'+o+'</option>').join('')+'</select>';
+}
+
+function savedScaleItem(i, options, base, follow, setter, mode, isFollow) {
+ const prev = base[i] == null ? '未记录' : options[base[i]] ?? '未记录';
+ if (!isFollow) return '<span class="saved-answer">'+esc(prev)+'</span>';
+ return '<div class="follow-answer"><small>佩戴前记录　'+esc(prev)+'</small>'+stageSelect(i,options,follow,setter,mode)+'</div>';
+}
+function aphabCard(ap) {
+ const follow=isFollowStage('aphab'), options=['A 从不','B 很少','C 偶尔','D 一半','E 通常','F 几乎总是','G 总是'];
+ const labels={EC:'交流轻松度 EC',RV:'混响环境 RV',BN:'背景噪声 BN',AV:'声音厌恶度 AV',global:'APHAB-Global'};
+ const rows=Object.keys(labels).map(k=>scaleComparison(labels[k],ap[k].u,ap[k].a,ap[k].benefit,''));
+ return card('<h2>APHAB · 日常听觉困难</h2><p class=mini>进入前问卷的基线自动沿用。佩戴一段时间后，只需填写随访体验。</p>'+stageControl('aphab',follow)+
+ '<h3>前后对比</h3><div class="stage-comparisons">'+rows.join('')+'</div><p class=mini>分量表以百分比表示，变化为佩戴前减佩戴后，单位为百分点。两阶段数据齐全后显示获益。</p>'+
+ '<h3>'+(follow?'佩戴后随访 · 请按当前体验作答':'佩戴前基线 · 已保存记录')+'</h3><p class=mini>'+(follow?'A 从不，B 很少，C 偶尔，D 一半，E 通常，F 几乎总是，G 总是。':'基线在进入前问卷中填写。需要补充或更正时，请编辑进入前问卷。')+'</p>'+
+ (!follow?'<div class="actions">'+btn('编辑进入前问卷','qOpen(true)')+'</div>':'')+
+ '<details class="scale-records"'+(follow?' open':'')+'><summary>'+(follow?'填写随访':'查看基线答案')+'</summary>'+
+ APHAB.map(([k,rev,txt],i)=>'<div class="q-item"><div><span class="num">'+(i+1)+'</span> ['+k+(rev?' · 反向':'')+'] '+txt+'</div>'+savedScaleItem(i,options,state.aphab.unaided,state.aphab.aided,'setAphab','a',follow)+'</div>').join('')+'</details>');
 }
 function setAphab(i,c,v){state.aphab[c==='u'?'unaided':'aided'][i]=v===''?null:Number(v);save();renderScaleUpdate()}
-function ssq12Card(ss){
- let ans=map(Array.from({length:11},(_,i)=>i),v=>'<option value="'+v+'">'+v+'</option>').join('');
- let mode=state.scaleMode==='follow'?'follow':'base',arr=state.ssq12[mode];
- return card('<h2>SSQ12 · 分阶段填写</h2><p class=mini>先完成佩戴前基线，经过佩戴和训练后再完成佩戴后随访。同一题一次只显示一个时间点，避免两次体验相互影响。</p>'+
- '<div class="mode-switch">'+btn('① 佩戴前 / 基线',"state.scaleMode='base';render()",mode==='base'?'active':'')+btn('② 佩戴后 / 随访',"state.scaleMode='follow';render()",mode==='follow'?'active':'')+'</div>'+
- '<div class="mode-note">'+(mode==='base'?'当前填写：未佩戴时的主观能力。':'当前填写：佩戴一段时间后的主观能力。')+'</div>'+
- '<p class=mini>Noble et al. (2013)。0 分完全不能，10 分完全能。</p>'+
- '<div class=grid3>'+map(['S','P','Q'],k=>'<div class=gap><strong>'+ss[k].label+'</strong><small>基线 '+(ss[k].base==null?'—':ss[k].base)+' · 随访 '+(ss[k].follow==null?'—':ss[k].follow)+'</small><b>变化 '+(ss[k].delta==null?'—':(ss[k].delta>0?'+':'')+ss[k].delta)+'</b></div>').join('')+
- '<div class=gap style="border-left-color:var(--blue)"><strong>总分均值</strong><small>基线 '+(ss.all.base==null?'—':ss.all.base)+' · 随访 '+(ss.all.follow==null?'—':ss.all.follow)+'</small><b>变化 '+(ss.all.delta==null?'—':(ss.all.delta>0?'+':'')+ss.all.delta)+'</b></div></div>'+
- map(SSQ12,([k,txt],i)=>'<div class=q-item><div><span class=num>'+(i+1)+'</span> ['+k+'] '+txt+'</div>'+
- '<select onchange="setSsq('+i+',\''+mode+'\',this.value)"><option value="">请选择 0–10…</option>'+map(Array.from({length:11},(_,j)=>j),j=>'<option value="'+j+'"'+(arr[i]===j?' selected':'')+'>'+j+'</option>').join('')+'</select></div>').join('')+
- '<p class=mini style="margin-top:10px">基线和随访两列可分别在不同时间点填写；随访分数上升表示自评能力改善。</p>');
+function ssq12Card(ss) {
+ const follow=isFollowStage('ssq12'), options=Array.from({length:11},(_,j)=>j);
+ const rows=['S','P','Q','all'].map(k=>scaleComparison(ss[k].label||'总分均值',ss[k].base,ss[k].follow,ss[k].delta,' 分'));
+ return card('<h2>SSQ12 · 言语、空间与声音质量</h2><p class=mini>进入前问卷的基线自动沿用。随访仅记录佩戴后的主观能力。</p>'+stageControl('ssq12',follow)+
+ '<h3>前后对比</h3><div class="stage-comparisons">'+rows.join('')+'</div><p class=mini>变化为随访分数减基线分数，两阶段完成后显示。</p>'+
+ '<h3>'+(follow?'佩戴后随访 · 请按当前能力作答':'佩戴前基线 · 已保存记录')+'</h3><p class=mini>'+(follow?'0 分完全不能，10 分完全能够。':'如需补充基线，请编辑进入前问卷。')+'</p>'+
+ (!follow?'<div class="actions">'+btn('编辑进入前问卷','qOpen(true)')+'</div>':'')+
+ '<details class="scale-records"'+(follow?' open':'')+'><summary>'+(follow?'填写随访':'查看基线答案')+'</summary>'+
+ SSQ12.map(([k,txt],i)=>'<div class="q-item"><div><span class="num">'+(i+1)+'</span> ['+k+'] '+txt+'</div>'+savedScaleItem(i,options,state.ssq12.base,state.ssq12.follow,'setSsq','follow',follow)+'</div>').join('')+'</details>');
 }
 function setSsq(i,c,v){state.ssq12[c][i]=v===''?null:Number(v);save();renderScaleUpdate()}
 function ioihaCard(io){
