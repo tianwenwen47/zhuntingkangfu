@@ -503,7 +503,7 @@ function qModePicker(){return '<div class="mode-modal-backdrop"><div class="mode
 function qChooseMode(mode){Q.profile.mode=mode;qRender();scrollTo(0,0)}
 function qOpen(edit=false,blank=false){
  qEditing=!!edit;Q=freshQ(blank||!qEditing);qStep=0;qErr={};
- document.body.classList.add('q-open');Q.profile.mode='简洁版';qRender();scrollTo(0,0);
+ document.body.classList.add('q-open');Q.profile.mode=Q.profile.mode||'简洁版';qRender();scrollTo(0,0);
 }
 function qClose(){document.body.classList.remove('q-open');$('qOverlay').innerHTML='';render()}
 function qRender(){
@@ -862,6 +862,12 @@ function downloadTrainingReport(){
 }
 function checkPlanTask(i,j,v){state.planChecks=state.planChecks||{};state.planChecks[i+'-'+j]=v;save()}
 load();render();
+if(new URLSearchParams(location.search).get('start')==='questionnaire'){
+  const entryUrl=new URL(location.href);
+  entryUrl.searchParams.delete('start');
+  history.replaceState(null,'',entryUrl);
+  qOpen(Boolean(state.profile && state.profile.qDone));
+}
 </script>
 </body>
 </html>
