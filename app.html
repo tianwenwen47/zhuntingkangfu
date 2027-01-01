@@ -499,11 +499,21 @@ function qStep3(){
  }
  return h;
 }
-function qModePicker(){return '<div class="mode-modal-backdrop"><div class="mode-modal"><h2>选择信息收集模式</h2><p>请选择本次问卷的填写方式</p><div class="mode-modal-cards"><button type="button" onclick="qChooseMode(\'简洁版\')"><b>简洁版</b><span>核心问题，快速评估</span></button><button type="button" onclick="qChooseMode(\'详尽版\')"><b>详尽版</b><span>完整问卷，全面分析</span></button></div><button type="button" class="mode-cancel" onclick="qClose()">取消</button></div></div>'}
+function qModePicker(){return '<div class="mode-modal-backdrop"><div class="mode-modal"><h2>选择信息收集模式</h2><p>请选择本次问卷的填写方式</p><div class="mode-modal-cards"><button type="button" onclick="qChooseMode(\'简洁版\')"><b>简洁版</b><span>核心问题，快速评估</span></button><button type="button" onclick="qChooseMode(\'详尽版\')"><b>详细版</b><span>完整问卷，全面分析</span></button></div><button type="button" class="mode-cancel" onclick="qClose()">取消</button></div></div>'}
 function qChooseMode(mode){Q.profile.mode=mode;qRender();scrollTo(0,0)}
 function qOpen(edit=false,blank=false){
  qEditing=!!edit;Q=freshQ(blank||!qEditing);qStep=0;qErr={};
- document.body.classList.add('q-open');Q.profile.mode=Q.profile.mode||'简洁版';qRender();scrollTo(0,0);
+ document.body.classList.add('q-open');
+ Q.profile.mode=(edit&&!blank&&state.profile?.mode)||'简洁版';
+ qRender();
+ if(edit){
+   $('qOverlay').insertAdjacentHTML('beforeend',qModePicker());
+   const picker=$('qOverlay').querySelector('.mode-modal-backdrop');
+   picker?.setAttribute('role','dialog');
+   picker?.setAttribute('aria-modal','true');
+   picker?.querySelector('button')?.focus();
+ }
+ scrollTo(0,0);
 }
 function qClose(){document.body.classList.remove('q-open');$('qOverlay').innerHTML='';render()}
 function qRender(){
