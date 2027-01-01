@@ -952,10 +952,42 @@ async function generateDeepPlan(){
   state.modelPlan=out;state.planGenerating=false;save();$('monthlyPlan').innerHTML=formatModelPlan(out);status.textContent='方案已更新。';
  }catch(e){state.planGenerating=false;status.textContent='更新失败。请通过本机服务打开页面并检查配置。'+e.message;}
 }
+function celebrateDetailedPlan(){
+ if(!window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ document.getElementById('planFireworks')?.remove();
+ const canvas=document.createElement('canvas');canvas.id='planFireworks';canvas.setAttribute('aria-hidden','true');
+ Object.assign(canvas.style,{position:'fixed',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'9999'});
+ document.body.appendChild(canvas);
+ const ctx=canvas.getContext('2d');if(!ctx){canvas.remove();return}
+ const resize=()=>{const d=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*d;canvas.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0)};
+ resize();window.addEventListener('resize',resize);
+ const colors=['#3158c9','#68a2ff','#16b6aa','#ffc85b','#f47fa8','#a58bff'];
+ const bursts=[{t:0,x:.22,y:.28},{t:220,x:.72,y:.23},{t:460,x:.47,y:.34},{t:760,x:.84,y:.4},{t:980,x:.15,y:.43}];
+ const particles=[];let next=0,start=null,last=null;
+ const cleanup=()=>{canvas.remove();window.removeEventListener('resize',resize)};
+ function frame(now){
+  if(!canvas.isConnected){window.removeEventListener('resize',resize);return}
+  if(start===null){start=now;last=now}
+  const elapsed=now-start,dt=Math.min((now-last)/16.67,2);last=now;
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  while(next<bursts.length&&elapsed>=bursts[next].t){
+   const b=bursts[next++],color=colors[Math.floor(Math.random()*colors.length)];
+   for(let j=0;j<65;j++){const a=j/65*Math.PI*2,v=2+Math.random()*4;particles.push({x:b.x*innerWidth,y:b.y*innerHeight,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:42+Math.random()*24,max:66,color:Math.random()<.3?colors[Math.floor(Math.random()*colors.length)]:color})}
+  }
+  for(const p of particles){
+   if(p.life<=0)continue;
+   const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.985,dt);p.vy=p.vy*Math.pow(.985,dt)+.045*dt;p.life-=dt;
+   ctx.globalAlpha=Math.max(0,Math.min(1,p.life/20));ctx.strokeStyle=p.color;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(p.x,p.y);ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  if(elapsed>2600){cleanup();return}requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}
 async function generateDetailedPlan(){
  let status=$('deepStatus');if(!state.modelPlan){status.textContent='请先生成月度计划。';return}if(!$('cloudConsent').checked){status.textContent='请先确认数据发送授权。';return}
  if(!requireModelApi())return;
- try{state.detailGenerating=true;status.innerHTML='<span class="loading-dot"></span> 正在生成详细训练方案，请稍候…';let plan=buildPlan(),payload={detail:true,monthly_plan:state.modelPlan.monthly_plan,monthly_summary:state.modelPlan.summary||'',system_plan:{band_focus:plan.bandPlans.map(b=>({name:b.name,tier:b.tier,gain:b.gain,gap:b.gap,focus:b.focus,phonemes:b.phoneme?.sounds||'',words:b.phoneme?.words||''})),priority_training:plan.training,extra_guidance:plan.extra,goals:plan.goals.map(g=>g.goal)},unaided:state.audio.unaided,aided:state.audio.aided,goals:plan.goals.map(g=>g.goal),quick:state.profile?.quick||{},aphab:scoreAphab(),ssq:scoreSsq()};let r=await fetch(API_BASE+'/api/deepseek',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),out=await r.json();if(!r.ok)throw Error(out.error||'服务不可用');state.detailedPlan=out;state.detailGenerating=false;save();status.textContent='详细训练方案已生成，训练页面已更新。'}catch(e){state.detailGenerating=false;status.textContent='详细方案生成失败。'+e.message}
+ try{state.detailGenerating=true;status.innerHTML='<span class="loading-dot"></span> 正在生成详细训练方案，请稍候…';let plan=buildPlan(),payload={detail:true,monthly_plan:state.modelPlan.monthly_plan,monthly_summary:state.modelPlan.summary||'',system_plan:{band_focus:plan.bandPlans.map(b=>({name:b.name,tier:b.tier,gain:b.gain,gap:b.gap,focus:b.focus,phonemes:b.phoneme?.sounds||'',words:b.phoneme?.words||''})),priority_training:plan.training,extra_guidance:plan.extra,goals:plan.goals.map(g=>g.goal)},unaided:state.audio.unaided,aided:state.audio.aided,goals:plan.goals.map(g=>g.goal),quick:state.profile?.quick||{},aphab:scoreAphab(),ssq:scoreSsq()};let r=await fetch(API_BASE+'/api/deepseek',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),out=await r.json();if(!r.ok)throw Error(out.error||'服务不可用');if(!Array.isArray(out.weeks)||!out.weeks.length)throw Error('方案格式不完整');state.detailedPlan=out;state.detailGenerating=false;save();if(state.page==='home')celebrateDetailedPlan();status.textContent='详细训练方案已生成，训练页面已更新。'}catch(e){state.detailGenerating=false;status.textContent='详细方案生成失败。'+e.message}
 }
 function openDetailedPlan(){if(state.detailedPlan?.weeks?.length){go('train')}else{generateDetailedPlan()}}
 function render(){nav();let pages={home:planHome,compare,scales,train,report};$('app').innerHTML=(pages[state.page]||planHome)();
