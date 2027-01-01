@@ -146,6 +146,14 @@ footer{background:#fff;color:#7b8798}
 .daily-plan-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #e5ebf3;padding-bottom:12px}.daily-plan-head h2{margin:8px 0 0}.daily-block{border-bottom:1px solid #edf1f6;padding:12px 0}.daily-block h3{font-size:15px;margin:0 0 8px;color:#29446d}.daily-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.daily-items label{display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border:1px solid #e2e8f1;border-radius:9px;background:#fbfcfe;color:#344a68;font-size:13px}.daily-items input{margin-top:4px;accent-color:#3158c9}@media(max-width:700px){.daily-items{grid-template-columns:1fr}.daily-plan-head{align-items:flex-start;flex-direction:column}}
 .daily-option{border:1px solid #dfe6f0;border-radius:11px;margin:10px 0;background:#fff}.daily-option summary{cursor:pointer;list-style:none;padding:13px 15px;color:#233f70;font-weight:700}.daily-option summary::-webkit-details-marker{display:none}.daily-option summary:after{content:'＋';float:right;color:#3158c9}.daily-option[open] summary:after{content:'−'}.daily-option summary span{float:right;margin-right:22px;color:#8490a2;font-size:12px;font-weight:400}.daily-option .daily-items{padding:0 14px 14px}
 .month-goals{display:grid;gap:10px}.goal-week{display:flex;align-items:flex-start;gap:12px;padding:15px;border:1px solid #dfe6f0;border-radius:12px;background:#fbfcff}.goal-week strong{color:#203b77;font-size:15px}.goal-week p{margin:5px 0 0;color:#3c506d;font-size:14px}.week-no{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:#3158c9;color:#fff;font-weight:700}
+
+.q-item:has(.scale-options){grid-template-columns:minmax(180px,1fr) minmax(220px,420px);gap:14px}
+.scale-options{display:flex;align-items:stretch;gap:3px;flex-wrap:wrap}
+.scale-options button{min-width:0;flex:1 0 28px;min-height:34px;padding:4px 2px;border:1px solid #c5d7f3;border-radius:5px;background:var(--scale-color);color:#17345e;font-weight:700;font-size:13px;cursor:pointer;box-shadow:none}
+.scale-options button[aria-checked="true"]{outline:2px solid #193d92;outline-offset:1px;background:#3158c9;color:white}
+.scale-options button:focus-visible{outline:2px solid #193d92;outline-offset:2px}
+.scale-options .scale-clear{flex:0 0 auto;background:#fff;color:#65748b;font-weight:400;padding:4px 7px;font-size:12px}
+@media(max-width:800px){.q-item:has(.scale-options){grid-template-columns:1fr;gap:8px}.scale-options button{min-height:38px}}
 </style>
 </head>
 <body>
@@ -878,6 +886,47 @@ if(new URLSearchParams(location.search).get('start')==='questionnaire'){
   history.replaceState(null,'',entryUrl);
   qOpen(Boolean(state.profile && state.profile.qDone));
 }
+</script>
+
+<script>
+function enhanceQuestionScales(root){
+ if(!root)return;
+ root.querySelectorAll('.q-item select:not([data-scale-enhanced])').forEach(select=>{
+   const choices=Array.from(select.options).filter(o=>o.value!=='');
+   if(choices.length<5)return;
+   select.dataset.scaleEnhanced='1';select.hidden=true;
+   const group=document.createElement('div');group.className='scale-options';
+   group.setAttribute('role','radiogroup');group.setAttribute('aria-label',select.closest('.q-item').firstElementChild?.textContent||'评分');
+   const buttons=[];
+   function sync(){buttons.forEach(b=>b.setAttribute('aria-checked',String(select.value===b.dataset.value)))}
+   function choose(value){select.value=value;sync();select.dispatchEvent(new Event('change',{bubbles:true}))}
+   choices.forEach((o,i)=>{
+     const b=document.createElement('button');b.type='button';b.dataset.value=o.value;
+     b.textContent=/^\d+$/.test(o.textContent.trim())?o.textContent.trim():o.textContent.trim().split(/\s+/)[0];
+     b.title=o.textContent.trim();b.setAttribute('aria-label',o.textContent.trim());b.setAttribute('role','radio');
+     const t=i/Math.max(1,choices.length-1);
+     b.style.setProperty('--scale-color','hsl(216 85% '+(96-22*t)+'%)');
+     b.addEventListener('click',()=>choose(o.value));
+     b.addEventListener('keydown',e=>{
+       if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+       e.preventDefault();const step=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;
+       const next=(buttons.indexOf(b)+step+buttons.length)%buttons.length;
+       buttons[next].focus();choose(buttons[next].dataset.value);
+     });
+     buttons.push(b);group.appendChild(b);
+   });
+   const clear=document.createElement('button');clear.type='button';clear.className='scale-clear';clear.textContent='清除';
+   clear.addEventListener('click',()=>choose(''));group.appendChild(clear);
+   sync();select.insertAdjacentElement('afterend',group);
+ });
+}
+(function(){
+ const roots=['app','qOverlay'].map(id=>document.getElementById(id)).filter(Boolean);
+ roots.forEach(root=>{
+   enhanceQuestionScales(root);
+   new MutationObserver(()=>enhanceQuestionScales(root)).observe(root,{childList:true,subtree:true});
+ });
+})();
 </script>
 </body>
 </html>
