@@ -960,34 +960,38 @@ async function generateDeepPlan(){
  finally{state.planGenerating=false;planUpdateBusy=false}
 }
 function celebrateDetailedPlan(){
- if(!window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(!window.matchMedia||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  document.getElementById('planFireworks')?.remove();
  const canvas=document.createElement('canvas');canvas.id='planFireworks';canvas.setAttribute('aria-hidden','true');
  Object.assign(canvas.style,{position:'fixed',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'9999'});
- document.body.appendChild(canvas);
- const ctx=canvas.getContext('2d');if(!ctx){canvas.remove();return}
- const resize=()=>{const d=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*d;canvas.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0)};
+ document.body.appendChild(canvas);const ctx=canvas.getContext('2d');if(!ctx){canvas.remove();return}
+ let width=innerWidth,height=innerHeight;
+ const resize=()=>{width=innerWidth;height=innerHeight;const d=Math.min(devicePixelRatio||1,2);canvas.width=width*d;canvas.height=height*d;ctx.setTransform(d,0,0,d,0,0)};
  resize();window.addEventListener('resize',resize);
- const colors=['#3158c9','#68a2ff','#16b6aa','#ffc85b','#f47fa8','#a58bff'];
- const bursts=[{t:0,x:.22,y:.28},{t:220,x:.72,y:.23},{t:460,x:.47,y:.34},{t:760,x:.84,y:.4},{t:980,x:.15,y:.43}];
- const particles=[];let next=0,start=null,last=null;
+ const colors=['#3158c9','#65a4ff','#14b8a6','#ffc64b','#ff729d','#a77bfa','#ff895c'];
+ const pieces=[];
+ function emit(side){
+  for(let i=0;i<90;i++){
+   const angle=.45+Math.random()*.75,speed=8+Math.random()*10;
+   pieces.push({x:side===1?-8:width+8,y:height*(.68+Math.random()*.12),vx:side*Math.cos(angle)*speed,vy:-Math.sin(angle)*speed,angle:Math.random()*6.28,spin:(Math.random()-.5)*.24,phase:Math.random()*6.28,w:4+Math.random()*5,h:14+Math.random()*23,color:colors[Math.floor(Math.random()*colors.length)],life:150+Math.random()*65});
+  }
+ }
+ emit(1);emit(-1);let start=null,last=null,second=false;
  const cleanup=()=>{canvas.remove();window.removeEventListener('resize',resize)};
  function frame(now){
   if(!canvas.isConnected){window.removeEventListener('resize',resize);return}
   if(start===null){start=now;last=now}
   const elapsed=now-start,dt=Math.min((now-last)/16.67,2);last=now;
-  ctx.clearRect(0,0,innerWidth,innerHeight);
-  while(next<bursts.length&&elapsed>=bursts[next].t){
-   const b=bursts[next++],color=colors[Math.floor(Math.random()*colors.length)];
-   for(let j=0;j<65;j++){const a=j/65*Math.PI*2,v=2+Math.random()*4;particles.push({x:b.x*innerWidth,y:b.y*innerHeight,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:42+Math.random()*24,max:66,color:Math.random()<.3?colors[Math.floor(Math.random()*colors.length)]:color})}
+  if(elapsed>350&&!second){second=true;emit(1);emit(-1)}
+  ctx.clearRect(0,0,width,height);
+  for(const p of pieces){
+   p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.988,dt);p.vy=p.vy*Math.pow(.994,dt)+.19*dt;p.angle+=p.spin*dt;p.phase+=.09*dt;p.life-=dt;
+   if(p.life<=0||p.y>height+45)continue;
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.scale(.35+.65*Math.abs(Math.cos(p.phase)),1);ctx.globalAlpha=Math.min(1,p.life/28);ctx.fillStyle=p.color;
+   const w=p.w,h=p.h,bend=Math.sin(p.phase)*w;
+   ctx.beginPath();ctx.moveTo(-w/2,-h/2);ctx.quadraticCurveTo(bend-w/2,0,-w/2,h/2);ctx.lineTo(w/2,h/2);ctx.quadraticCurveTo(bend+w/2,0,w/2,-h/2);ctx.closePath();ctx.fill();ctx.restore();
   }
-  for(const p of particles){
-   if(p.life<=0)continue;
-   const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.985,dt);p.vy=p.vy*Math.pow(.985,dt)+.045*dt;p.life-=dt;
-   ctx.globalAlpha=Math.max(0,Math.min(1,p.life/20));ctx.strokeStyle=p.color;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(p.x,p.y);ctx.stroke();
-  }
-  ctx.globalAlpha=1;
-  if(elapsed>2600){cleanup();return}requestAnimationFrame(frame);
+  if(elapsed>4200){cleanup();return}requestAnimationFrame(frame);
  }
  requestAnimationFrame(frame);
 }
