@@ -173,7 +173,7 @@ footer{background:#fff;color:#7b8798}
  .q-item:has(.scale-options){padding:14px 0;gap:8px}
  .q-item .scale-options button{min-height:38px;flex-basis:30px}
 }
-</style>
+.dw-card{border:1px solid #dce5f3;border-radius:16px;background:#fff;margin:18px 0;padding:18px;box-shadow:0 4px 14px #233f7010;overflow-wrap:anywhere}.dw-head{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid #e2e9f4;padding-bottom:12px;margin-bottom:14px}.dw-badge{flex:none;background:#3158c9;color:white;border-radius:20px;padding:4px 12px;font-weight:700;font-size:13px}.dw-head h3{margin:0;line-height:1.55;color:#203b77;font-size:17px}.dw-materials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dw-material{background:#f5f8ff;border:1px solid #e3ebf7;border-radius:10px;padding:12px}.dw-card h4{margin:0 0 8px;font-size:14px;color:#29467d}.dw-chips{display:flex;flex-wrap:wrap;gap:5px}.dw-chips span{background:white;border:1px solid #dbe5f4;border-radius:7px;padding:3px 8px;font-size:13px;color:#405371}.dw-steps{margin-top:16px}.dw-steps ol{padding-left:24px;margin:0}.dw-steps li{padding:4px 0;color:#405371;line-height:1.7}.dw-review{background:#eef8f5;border:1px solid #cfe9df;border-radius:10px;padding:12px;margin-top:14px;color:#305d51}.dw-review h4{color:#216b55}.dw-review p,.dw-duration{margin:5px 0;font-size:14px}@media(max-width:640px){.dw-materials{grid-template-columns:1fr}.dw-card{padding:12px}.dw-head{flex-direction:column;gap:6px}}@media print{.dw-card{box-shadow:none}.dw-head,.dw-material,.dw-review{break-inside:avoid}}</style>
 </head>
 <body>
 <header><div class="wrap head"><button class="entry-back" onclick="window.location.href='./index.html'">← 返回入口</button><div class="brand">听见生活 <span>· 助听前后言语康复</span></div><nav id="nav"></nav></div></header>
@@ -823,11 +823,18 @@ function dailyCard(){
   map(rows,r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.scene)+'</td><td>'+esc(r.effort)+' / 10</td><td>'+(r.keywords==null?'—':r.keywords+' / 4')+'</td><td>'+esc((r.strats||[]).join('、')||'—')+'</td></tr>').join('')+'</tbody></table>':'<p class=mini>暂无记录，可在「训练与记录」中完成一次练习后保存。</p>')+
  btn('去记录一次',"go('train')",'primary'));
 }
+function detailedWeekCard(w,i){
+ const list=v=>Array.isArray(v)?v.filter(x=>x!=null&&String(x).trim()):v?[String(v)]:[];
+ const chips=(label,v)=>{let a=list(v);return a.length?'<div class="dw-material"><h4>'+label+'</h4><div class="dw-chips">'+a.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div></div>':''};
+ const steps=list(w.steps||w.exercises);
+ return '<section class="dw-card"><header class="dw-head"><span class="dw-badge">第'+(i+1)+'周</span><h3>'+esc(w.focus||'阶段性听辨训练')+'</h3></header><div class="dw-materials">'+chips('训练音节',w.syllables)+chips('最小对立词',w.minimal_pairs)+chips('训练字词',w.words)+chips('生活短句',w.sentences)+'</div>'+(steps.length?'<div class="dw-steps"><h4>训练步骤</h4><ol>'+steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div>':'')+(w.duration?'<p class="dw-duration"><b>建议时长</b> '+esc(w.duration)+'</p>':'')+((w.success||w.progression)?'<div class="dw-review"><h4>达标与进阶</h4>'+(w.success?'<p><b>达标</b> '+esc(w.success)+'</p>':'')+(w.progression?'<p><b>进阶</b> '+esc(w.progression)+'</p>':'')+'</div>':'')+'</section>';
+}
+
 function report(){
  let plan=buildPlan(),p=state.profile||{},ap=scoreAphab(),ss=scoreSsq(),io=scoreIoi(),u=state.audio.unaided,a=state.audio.aided;
  let pr=pta4(u.R),pl=pta4(u.L),ar=pta4(a.R),al=pta4(a.L);
  let before=state.sin.filter(x=>x.cond.includes('佩戴前')).at(-1),after=state.sin.filter(x=>x.cond.includes('佩戴后')).at(-1);
- let detailed=state.detailedPlan?.weeks?.length?card('<p class=mini>以下内容根据进入前问卷、前后测听变化、生活目标和月度计划生成。</p>'+map(state.detailedPlan.weeks,(w,i)=>'<section><h3>第'+(i+1)+'周 · '+esc(w.focus||'阶段性听辨训练')+'</h3><p><b>训练音节：</b>'+esc((w.syllables||[]).join('、')||'—')+'</p><p><b>最小对立词：</b>'+esc((w.minimal_pairs||[]).join('；')||'—')+'</p><p><b>训练字词：</b>'+esc((w.words||[]).join('、')||'—')+'</p><p><b>生活短句：</b>'+esc((w.sentences||[]).join('；')||'—')+'</p><p><b>训练步骤：</b>'+esc((w.steps||w.exercises||[]).join('；')||'—')+'</p><p><b>达标与进阶：</b>'+esc(w.success||w.progression||'完成后根据正确率和舒适度逐步增加难度')+'</p></section>').join('')):'';
+ let detailed=state.detailedPlan?.weeks?.length?card('<p class=mini>以下内容根据进入前问卷、前后测听变化、生活目标和月度计划生成。</p>'+map(state.detailedPlan.weeks,detailedWeekCard).join('')):'';
  return '<div class=hero><span class=tag>复诊摘要</span><h1>带给听力师看的完整评估摘要</h1><p>汇总两次听力图、频段变化强度、标准化量表、噪声下言语与每日记录。</p><div class=actions>'+btn('打印报告','print()','primary')+'</div></div>'+
  card('<h2>基本情况</h2><ul class=report-list>'+
  '<li><span>称呼 / 年龄 / 性别</span><b>'+esc(p.name)+' · '+esc(p.age)+' 岁 · '+esc(p.sex)+'</b></li>'+
