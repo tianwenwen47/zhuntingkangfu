@@ -500,7 +500,7 @@ function qStep3(){
  '</div><div class=field><label>听觉努力（0–10）</label><input type=range min=0 max=10 value="'+(Q.quick.effort||5)+'" oninput="Q.quick.effort=this.value"></div>':'')+
  '</section>';
  if(!brief){
-  h=h.replace('</section>','<details class=q-fold open><summary>3. APHAB：日常听觉困难（24题）</summary><p class=mini>A 从不，B 很少，C 偶尔，D 一半，E 通常，F 几乎总是，G 总是。</p>'+map(APHAB,([s,rev,txt],i)=>'<div class=q-item><div><span class=num>'+(i+1)+'</span> ['+s+(rev?' · 反向':'')+'] '+txt+'</div><select onchange="Q.aphab['+i+']=this.value"><option value="">请选择</option>'+map(['A 从不','B 很少','C 偶尔','D 一半','E 通常','F 几乎总是','G 总是'],(o,j)=>'<option value="'+j+'"'+(String(Q.aphab[i])===String(j)?' selected':'')+'>'+o+'</option>').join('')+'</select></div>').join('')+'</details><details class=q-fold><summary>4. SSQ12：言语、空间与声音质量（12题）</summary><p class=mini>0 分表示完全不能，10 分表示完全能够。</p>'+map(SSQ12,([k,txt],i)=>'<div class=q-item><div><span class=num>'+(i+1)+'</span> ['+k+'] '+txt+'</div><select onchange="Q.ssq12['+i+']=this.value"><option value="">请选择 0–10</option>'+map(Array.from({length:11},(_,j)=>j),j=>'<option value="'+j+'"'+(String(Q.ssq12[i])===String(j)?' selected':'')+'>'+j+'</option>').join('')+'</select></div>').join('')+'</details><details class=q-fold><summary>5. IOI-HA：助听器使用结果（8题）</summary>'+map(IOI,([q,os],i)=>'<div class=field><label>'+(i+1)+'. '+q+'</label><div class=chips>'+map(os,(o,j)=>'<button type="button" class="chip'+(String(Q.ioiHa[i])===String(j+1)?' sel':'')+'" onclick="Q.ioiHa['+i+']='+ (j+1) +';qRender()">'+(j+1)+' · '+o+'</button>').join('')+'</div></div>').join('')+'</details></section>');
+  h=h.replace('</section>','<details class=q-fold open><summary>3. APHAB：日常听觉困难（24题）</summary><p class=mini>A 从不，B 很少，C 偶尔，D 一半，E 通常，F 几乎总是，G 总是。</p>'+map(APHAB,([s,rev,txt],i)=>'<div class=q-item><div><span class=num>'+(i+1)+'</span> ['+s+(rev?' · 反向':'')+'] '+txt+'</div><select onchange="Q.aphab['+i+']=this.value"><option value="">请选择</option>'+map(['A 从不','B 很少','C 偶尔','D 一半','E 通常','F 几乎总是','G 总是'],(o,j)=>'<option value="'+j+'"'+(String(Q.aphab[i])===String(j)?' selected':'')+'>'+o+'</option>').join('')+'</select></div>').join('')+'</details><details class=q-fold><summary>4. SSQ12：言语、空间与声音质量（12题）</summary><p class=mini>0 分表示完全不能，10 分表示完全能够。</p>'+map(SSQ12,([k,txt],i)=>'<div class=q-item><div><span class=num>'+(i+1)+'</span> ['+k+'] '+txt+'</div><select onchange="Q.ssq12['+i+']=this.value"><option value="">请选择 0–10</option>'+map(Array.from({length:11},(_,j)=>j),j=>'<option value="'+j+'"'+(String(Q.ssq12[i])===String(j)?' selected':'')+'>'+j+'</option>').join('')+'</select></div>').join('')+'</details><details class=q-fold><summary>5. IOI-HA：助听器使用结果（8题）</summary>'+map(IOI,([q,os],i)=>'<div class=field><label>'+(i+1)+'. '+q+'</label><div class=chips>'+map(os,(o,j)=>'<button type="button" class="chip'+(String(Q.ioiHa[i])===String(j+1)?' sel':'')+'" onclick="Q.ioiHa['+i+']='+ (j+1) +';qIoiSelection(this)">'+(j+1)+' · '+o+'</button>').join('')+'</div></div>').join('')+'</details></section>');
  }
  if(brief){
   h=h.replace('</section>','<details class=q-fold open><summary>3. 5分钟核心问卷（补充）</summary>'+qField('最明显的困难','<select onchange="Q.quick.main=this.value">'+opts(['听不到','听到但听不清','容易混淆相近音','听觉疲劳','声音太大或刺耳'],Q.quick.main)+'</select>')+qField('是否需要对方重复或放慢？','<select onchange="Q.quick.repeat=this.value">'+opts(['几乎不需要','偶尔','经常','几乎每次'],Q.quick.repeat)+'</select>')+qField('最常用的沟通策略（可多选后口头补充）','<input type=text placeholder="例如：看口型、请重复、移到安静处" oninput="Q.quick.strategy=this.value">')+qField('佩戴助听器后最明显的变化','<select onchange="Q.quick.benefit=this.value">'+opts(['安静中更清楚','噪声中有帮助','仍需猜测或看口型','更容易疲劳','声音刺耳','尚未使用'],Q.quick.benefit)+'</select>')+qField('当前最需要改善的方向','<select onchange="Q.quick.focus=this.value">'+opts(['基础听清','噪声中听语','区分辅音/关键词','声音舒适度','声源定位','减少疲劳'],Q.quick.focus)+'</select>')+'<p class=mini>以上内容与前面的目标场景、困难环境、空间听觉和听觉努力共同构成简易版问卷。</p></details></section>');
@@ -508,6 +508,25 @@ function qStep3(){
  return h;
 }
 function qModePicker(){return '<div class="mode-modal-backdrop"><div class="mode-modal"><h2>选择信息收集模式</h2><p>请选择本次问卷的填写方式</p><div class="mode-modal-cards"><button type="button" onclick="qChooseMode(\'简洁版\')"><b>简洁版</b><span>核心问题，快速评估</span></button><button type="button" onclick="qChooseMode(\'详尽版\')"><b>详细版</b><span>完整问卷，全面分析</span></button></div><button type="button" class="mode-cancel" onclick="qClose()">取消</button></div></div>'}
+function qIoiSelection(button){
+ const group=button.closest('.chips');
+ group.querySelectorAll('button').forEach(b=>{
+   b.classList.toggle('sel',b===button);
+   b.setAttribute('aria-pressed',String(b===button));
+ });
+}
+function renderScaleUpdate(){
+ const app=$('app'), opened=Array.from(app.querySelectorAll('details')).map(d=>d.open);
+ const y=window.scrollY, x=window.scrollX;
+ const active=document.activeElement, action=active?.getAttribute('onclick');
+ render();
+ app.querySelectorAll('details').forEach((d,i)=>{if(i<opened.length)d.open=opened[i]});
+ if(action){
+   const target=Array.from(app.querySelectorAll('button[onclick]')).find(b=>b.getAttribute('onclick')===action);
+   target?.focus({preventScroll:true});
+ }
+ window.scrollTo(x,y);
+}
 function qChooseMode(mode){Q.profile.mode=mode;qRender();scrollTo(0,0)}
 function qOpen(edit=false,blank=false){
  qEditing=!!edit;Q=freshQ(blank||!qEditing);qStep=0;qErr={};
@@ -718,7 +737,7 @@ function aphabCard(ap){
  '<select onchange="setAphab('+i+',\''+mode+'\',this.value)"><option value="">请选择频率…</option>'+map(['A 从不','B 很少','C 偶尔','D 一半','E 通常','F 几乎总是','G 总是'],(o,j)=>'<option value="'+j+'"'+(arr[i]===j?' selected':'')+'>'+o+'</option>').join('')+'</select></div>').join('')+
  '<p class=mini style="margin-top:10px">提示：通常佩戴 4–8 周后填写「佩戴」栏；未佩戴栏可在验配前作为基线填写。</p>');
 }
-function setAphab(i,c,v){state.aphab[c==='u'?'unaided':'aided'][i]=v===''?null:Number(v);save();render()}
+function setAphab(i,c,v){state.aphab[c==='u'?'unaided':'aided'][i]=v===''?null:Number(v);save();renderScaleUpdate()}
 function ssq12Card(ss){
  let ans=map(Array.from({length:11},(_,i)=>i),v=>'<option value="'+v+'">'+v+'</option>').join('');
  let mode=state.scaleMode==='follow'?'follow':'base',arr=state.ssq12[mode];
@@ -732,14 +751,14 @@ function ssq12Card(ss){
  '<select onchange="setSsq('+i+',\''+mode+'\',this.value)"><option value="">请选择 0–10…</option>'+map(Array.from({length:11},(_,j)=>j),j=>'<option value="'+j+'"'+(arr[i]===j?' selected':'')+'>'+j+'</option>').join('')+'</select></div>').join('')+
  '<p class=mini style="margin-top:10px">基线和随访两列可分别在不同时间点填写；随访分数上升表示自评能力改善。</p>');
 }
-function setSsq(i,c,v){state.ssq12[c][i]=v===''?null:Number(v);save();render()}
+function setSsq(i,c,v){state.ssq12[c][i]=v===''?null:Number(v);save();renderScaleUpdate()}
 function ioihaCard(io){
  return card('<h2>IOI-HA · 助听器使用结果</h2><p class=mini>Cox & Alexander (2002, <i>Int J Audiol</i>)；中文版 Liu et al. (2011)。前 7 个结局条目各按 1–5 计分，总分 7–35；第 8 题用于选择常模分组，不计入总分。</p>'+
  '<div class=info>当前总分：'+(io.sum==null?'待填写':io.sum+' / 35（均分 '+io.avg+'）')+'。IOI-HA 常分为内省维度（题 1、2、4、7）与社会互动维度（题 3、5、6）解读；均分 ≥4 通常提示结果较好，具体应结合个人期望。</div>'+
  map(IOI,([q,optsList],i)=>'<div class=field><label>'+(i+1)+'. '+q+'</label><div class=chips>'+
  map(optsList,(o,j)=>'<button type=button class="chip'+(state.ioiHa[i]===(j+1)?' sel':'')+'" onclick="setIoi('+i+','+(j+1)+')">'+(j+1)+' · '+o+'</button>').join('')+'</div></div>').join(''));
 }
-function setIoi(i,v){state.ioiHa[i]=v;save();render()}
+function setIoi(i,v){state.ioiHa[i]=v;save();renderScaleUpdate()}
 function sinCard(){
  let rows=state.sin.slice().reverse();
  return card('<h2>噪声下句子 / 关键词测试</h2><p class=mini>Killion et al. (2004, <i>JASA</i>) QuickSIN；Nilsson et al. (1994, <i>JASA</i>) HINT；普通话版 M-QuickSIN：陈艾婷等 (2010)、周蕊等 (2014, <i>临床耳鼻咽喉头颈外科杂志</i>)，计分公式 <b>SNR loss = 24.5 − 答对关键词数</b>（6 句 × 5 词 = 30 词）。</p>'+
