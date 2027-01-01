@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><link rel="icon" type="image/png" sizes="64x64" href="./favicon.png"><link rel="shortcut icon" href="./favicon.ico">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>听见生活 · 助听前后言语康复支持系统</title>
 <style>
@@ -939,18 +939,25 @@ function planHome(){
  let plan=buildPlan(), p=state.profile||{}, model=state.modelPlan;
  return '<div class="grid" style="grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)">'+card('<h2>言语香蕉图</h2><p class=mini>帮助你了解日常说话的声音，主要分布在哪些位置。</p>'+speechBanana()+'<div class=banana-explain><b>这张图有什么用？</b><br>我们平时说话的声音，大多落在图中的“言语香蕉”区域。图里的不同位置代表不同的声音，有些声音比较低，有些声音比较高。<br><br><b>它和你的训练有什么关系？</b><br>结合你的听力检查结果，我们可以看到哪些声音可能比较难听清，再练习相应的音素、数字、姓名和生活短句。助听器会帮助你听到更多声音，训练则帮助大脑逐渐熟悉这些声音。<br><br><span class=mini>这张图只能帮助我们确定练习方向，不能代替正式的言语测听。</span></div><div class=banana-explain>当前训练重点 '+(plan.high.length?plan.high.map(r=>r.f>=1000?r.f/1000+' kHz':r.f+' Hz').join('、'):'等待录入佩戴后助听听阈')+'</div>')+card('<h2>本月训练计划</h2><div id=monthlyPlan>'+ (model?formatModelPlan(model):'<div class=notice>完成进入前问卷后，点击“生成月度计划”，DeepSeek 将分析患者数据并生成 4 周计划。</div>')+'</div>')+'</div><div class=card><h2>计划制定依据</h2><p class=mini>系统将患者的生活目标、问卷体验和前后测听结果结合起来，由易到难安排助听器适应与言语训练。以下研究用于支持计划的基本方向。</p><div class=reference-list><div class=ref><b>1. ASHA 成人听觉康复临床指南（2022）</b><p>建议以患者目标为中心，将助听器适应、沟通策略、听觉训练和定期复评结合起来。系统据此优先使用患者真实生活场景作为训练目标。</p><a href="https://pubs.asha.org/doi/10.1044/2022_AJA-21-00252" target="_blank">查看期刊指南</a></div><div class=ref><b>2. Stropahl、Besser、Launer（2020），Ear and Hearing</b><p>综述显示，听觉训练可能改善言语理解和部分听觉能力。训练内容应从可完成的材料开始，并逐步增加难度，同时关注训练是否迁移到日常交流。</p><a href="https://pubmed.ncbi.nlm.nih.gov/31613823/" target="_blank">查看文献摘要</a></div><div class=ref><b>3. Humes 等，家庭听觉训练随机对照研究</b><p>研究提示，训练过的材料可能改善得更明显，未训练材料的迁移并不一定发生。因此系统要求把练习从词语逐步带入患者自己的生活场景，并安排每周复评。</p><a href="https://pubmed.ncbi.nlm.nih.gov/30575602/" target="_blank">查看研究摘要</a></div></div><p class=mini>这些文献用于支持康复计划的设计原则。计划不能替代正式言语测听、真耳分析或听力师对助听器参数的调整。</p></div>';
 }
+let planUpdateBusy=false,detailRequestBusy=false;
 async function generateDeepPlan(){
- let status=$('deepStatus');
+ const status=$('deepStatus');if(planUpdateBusy||detailRequestBusy||!status)return;
  if(!requireModelApi())return;
- if(!$('cloudConsent').checked){status.textContent='请先确认数据发送授权。';return;}
+ if(!$('cloudConsent')?.checked){status.textContent='请先确认数据发送授权。';return}
+ planUpdateBusy=true;state.planGenerating=true;
  try{
-  state.planGenerating=true;status.textContent='正在更新方案…';
-  let plan=buildPlan(),q=state.profile?.quick||{};
-  let input={unaided:state.audio.unaided,aided:state.audio.aided,quick:Object.fromEntries(Object.entries(q).filter(([k])=>['noise','space','effort','main','repeat','benefit','focus','strategy'].includes(k))),aphab:scoreAphab(),ssq:scoreSsq(),ioi:scoreIoi(),goals:plan.goals.map(g=>g.goal),recent:state.daily.slice(-7).map(d=>({effort:d.effort,keywords:d.keywords}))};
-  let r=await fetch(API_BASE+'/api/deepseek',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
-  let out=await r.json();if(!r.ok)throw Error(out.error||'服务不可用');
-  state.modelPlan=out;state.planGenerating=false;save();$('monthlyPlan').innerHTML=formatModelPlan(out);status.textContent='方案已更新。';
- }catch(e){state.planGenerating=false;status.textContent='更新失败。请通过本机服务打开页面并检查配置。'+e.message;}
+  status.textContent='正在更新月度计划…';
+  const plan=buildPlan(),q=state.profile?.quick||{};
+  const input={unaided:state.audio.unaided,aided:state.audio.aided,quick:Object.fromEntries(Object.entries(q).filter(([k])=>['noise','space','effort','main','repeat','benefit','focus','strategy'].includes(k))),aphab:scoreAphab(),ssq:scoreSsq(),ioi:scoreIoi(),goals:plan.goals.map(g=>g.goal),recent:state.daily.slice(-7).map(d=>({effort:d.effort,keywords:d.keywords}))};
+  const r=await fetch(API_BASE+'/api/deepseek',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
+  const out=await r.json();if(!r.ok||!Array.isArray(out.monthly_plan)||!out.monthly_plan.length)throw Error(out.error||'月度方案格式不完整');
+  if(state.detailedPlan)state.previousDetailedPlan=state.detailedPlan;
+  state.modelPlan=out;state.detailedPlan=null;state.choiceIndex=0;state.planGenerating=false;save();
+  const target=$('monthlyPlan');if(target)target.innerHTML=formatModelPlan(out);
+  const ok=await generateDetailedPlan(true);
+  status.textContent=ok?'月度计划和详细方案均已更新。':'月度计划已更新，详细方案尚未更新。请确认授权后点击「查看详细方案」重试。';
+ }catch(e){status.textContent='月度计划更新失败，原方案已保留。'+e.message}
+ finally{state.planGenerating=false;planUpdateBusy=false}
 }
 function celebrateDetailedPlan(){
  if(!window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -984,10 +991,26 @@ function celebrateDetailedPlan(){
  }
  requestAnimationFrame(frame);
 }
-async function generateDetailedPlan(){
- let status=$('deepStatus');if(!state.modelPlan){status.textContent='请先生成月度计划。';return}if(!$('cloudConsent').checked){status.textContent='请先确认数据发送授权。';return}
- if(!requireModelApi())return;
- try{state.detailGenerating=true;status.innerHTML='<span class="loading-dot"></span> 正在生成详细训练方案，请稍候…';let plan=buildPlan(),payload={detail:true,monthly_plan:state.modelPlan.monthly_plan,monthly_summary:state.modelPlan.summary||'',system_plan:{band_focus:plan.bandPlans.map(b=>({name:b.name,tier:b.tier,gain:b.gain,gap:b.gap,focus:b.focus,phonemes:b.phoneme?.sounds||'',words:b.phoneme?.words||''})),priority_training:plan.training,extra_guidance:plan.extra,goals:plan.goals.map(g=>g.goal)},unaided:state.audio.unaided,aided:state.audio.aided,goals:plan.goals.map(g=>g.goal),quick:state.profile?.quick||{},aphab:scoreAphab(),ssq:scoreSsq()};let r=await fetch(API_BASE+'/api/deepseek',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),out=await r.json();if(!r.ok)throw Error(out.error||'服务不可用');if(!Array.isArray(out.weeks)||!out.weeks.length)throw Error('方案格式不完整');state.detailedPlan=out;state.detailGenerating=false;save();if(state.page==='home')celebrateDetailedPlan();status.textContent='详细训练方案已生成，训练页面已更新。'}catch(e){state.detailGenerating=false;status.textContent='详细方案生成失败。'+e.message}
+async function generateDetailedPlan(fromMonthly=false){
+ if(detailRequestBusy||(planUpdateBusy&&!fromMonthly))return false;
+ const status=$('deepStatus')||{textContent:'',innerHTML:''};
+ if(!state.modelPlan){status.textContent='请先生成月度计划。';return false}
+ if(!fromMonthly){
+  if(!$('cloudConsent')?.checked){status.textContent='请先确认数据发送授权。';return false}
+  if(!requireModelApi())return false;
+ }
+ detailRequestBusy=true;state.detailGenerating=true;
+ try{
+  status.innerHTML='<span class="loading-dot"></span> 正在生成详细训练方案，请稍候…';
+  const plan=buildPlan(),payload={detail:true,monthly_plan:state.modelPlan.monthly_plan,monthly_summary:state.modelPlan.summary||'',system_plan:{band_focus:plan.bandPlans.map(b=>({name:b.name,tier:b.tier,gain:b.gain,gap:b.gap,focus:b.focus,phonemes:b.phoneme?.sounds||'',words:b.phoneme?.words||''})),priority_training:plan.training,extra_guidance:plan.extra,goals:plan.goals.map(g=>g.goal)},unaided:state.audio.unaided,aided:state.audio.aided,goals:plan.goals.map(g=>g.goal),quick:state.profile?.quick||{},aphab:scoreAphab(),ssq:scoreSsq()};
+  const r=await fetch(API_BASE+'/api/deepseek',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const out=await r.json();if(!r.ok||!Array.isArray(out.weeks)||!out.weeks.length)throw Error(out.error||'详细方案格式不完整');
+  state.detailedPlan=out;state.choiceIndex=0;delete state.previousDetailedPlan;state.detailGenerating=false;save();
+  status.textContent='详细训练方案已生成，训练页面已更新。';
+  if(state.page==='home')celebrateDetailedPlan();
+  return true;
+ }catch(e){status.textContent='详细方案生成失败。'+e.message;return false}
+ finally{state.detailGenerating=false;detailRequestBusy=false}
 }
 function openDetailedPlan(){if(state.detailedPlan?.weeks?.length){go('train')}else{generateDetailedPlan()}}
 function render(){nav();let pages={home:planHome,compare,scales,train,report};$('app').innerHTML=(pages[state.page]||planHome)();
